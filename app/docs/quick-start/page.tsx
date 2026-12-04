@@ -147,8 +147,10 @@ const TAILWIND_USAGE = `/* app/globals.css */
 // The one-line fix for create-next-app's Tailwind rule, which otherwise runs
 // CSS modules through Tailwind's loader under Turbopack and strips their
 // scoping: every component renders with class="", build green, no error.
-// Found by the cold-start test on 2026-10-30 (Next 16.4.3). Kept in the
-// scaffold's own quote style so the added line is easy to spot.
+// Found by the cold-start test on 2026-10-30 (Next 16.4.3). Next 16.5.0 keeps
+// modules scoped under the same rule (verified 2026-12-04), so the line only
+// matters on 16.4.x; it is harmless after, and cold-start checks both. Kept in
+// the scaffold's own quote style so the added line is easy to spot.
 const NEXT_CONFIG = `// next.config.ts, inside nextConfig
 turbopack: {
   rules: {
@@ -329,10 +331,12 @@ export default function QuickStartPage() {
                 Graphite&rsquo;s components style themselves with CSS modules.
                 A new <code>create-next-app</code> project with Tailwind adds a
                 Turbopack rule to <code>next.config.ts</code> that runs every
-                stylesheet through Tailwind, modules included. Modules then lose
-                their scoping, and every component renders unstyled with a green
-                build and no error. Keep the rule and let modules through: add
-                the <code>condition</code> line.
+                stylesheet through Tailwind, modules included. On Next 16.4,
+                modules then lose their scoping, and every component renders
+                unstyled with a green build and no error. Next 16.5 fixed this,
+                so the line only matters on 16.4. It does no harm on later
+                versions. Keep the rule and let modules through: add the{' '}
+                <code>condition</code> line.
               </p>
               <DocSnippet code={NEXT_CONFIG} />
               <p className={styles.stepText}>

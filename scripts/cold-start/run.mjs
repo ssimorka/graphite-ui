@@ -13,14 +13,24 @@
 // already match, and the run tests exactly what a developer gets (the
 // workflow's `live` job).
 //
-// Two apps are built from one fresh `create-next-app@latest`:
+// Three apps are built from one fresh `create-next-app@latest`:
 //
-//   positive  follows every step. Must pass every check below.
-//   negative  skips step 5 (the turbopack.rules condition line). Must FAIL,
-//             on the empty-class check. A check that cannot fail is not a
-//             check, and this is the failure the whole test exists for
-//             (cold-start test, 2026-10-30: every component rendered with
-//             class="", build green, console silent).
+//   positive  follows every step on the scaffold's own Next. Must pass every
+//             check below.
+//   pinned    follows every step on Next PINNED_NEXT. Must pass every check:
+//             it proves step 5 fixes the failure where the failure exists.
+//   negative  skips step 5 (the turbopack.rules condition line) on Next
+//             PINNED_NEXT. Must FAIL, on the empty-class check. A check that
+//             cannot fail is not a check, and this is the failure the whole
+//             test exists for (cold-start test, 2026-10-30: every component
+//             rendered with class="", build green, console silent).
+//
+// Why pinned: Next 16.5.0 (create-next-app's default from 2026-12-03) keeps
+// CSS modules scoped under the very same scaffold rule, so on @latest the
+// negative run passed and the test went red for lack of a failure to see.
+// Step 5 is still needed on 16.4.x and harmless after, so the two runs that
+// are about step 5 move to the last Next that strips modules, and positive
+// keeps testing what a stranger installs today.
 //
 // Checks, in Chromium, light and dark: no rendered element has an empty class;
 // the page is painted --graphite-surface / --graphite-on-surface by the theme
@@ -57,6 +67,9 @@ const OUT = path.resolve(flag('--out', '.cold-start'))
 const DIRECT = args.includes('--direct-install')
 const PUBLISHED = 'https://www.graphite-ui.com'
 const COMPONENTS = ['button', 'popover', 'toggle', 'modal']
+// The last Next whose Turbopack strips CSS-module scoping under the scaffold's
+// Tailwind rule. Verified 2026-12-04: 16.4.6 strips, 16.5.0 does not.
+const PINNED_NEXT = process.env.COLD_START_PINNED_NEXT ?? '16.4.6'
 
 const WORK = path.join(OUT, 'work')
 const SHOTS = path.join(OUT, 'shots')
@@ -453,12 +466,17 @@ async function main() {
   applyLayout(base, s.layout)
   applyGlobals(base, s.globals)
 
-  const apps = { positive: path.join(WORK, 'positive'), negative: path.join(WORK, 'negative') }
+  const apps = { positive: path.join(WORK, 'positive'), pinned: path.join(WORK, 'pinned'), negative: path.join(WORK, 'negative') }
+  fs.cpSync(base, apps.pinned, { recursive: true })
   fs.cpSync(base, apps.negative, { recursive: true })
   fs.renameSync(base, apps.positive)
 
-  log('Step 5: the condition line (positive only)')
+  log(`Pinning next@${PINNED_NEXT} (pinned and negative)`)
+  for (const app of [apps.pinned, apps.negative]) sh(`npm i next@${PINNED_NEXT} --save-exact`, app)
+
+  log('Step 5: the condition line (positive and pinned)')
   const applied = applyNextConfig(apps.positive, s.nextConfig)
+  applyNextConfig(apps.pinned, s.nextConfig)
   if (!applied) report.warnings.push('The scaffold has no Tailwind turbopack rule any more: step 5 does not apply, and the negative run cannot fail. Revisit Quick start step 5.')
 
   const { chromium, axeSource } = await tools()
@@ -482,15 +500,19 @@ async function main() {
   }
 
   const pos = results.positive
+  const pin = results.pinned
   const neg = results.negative
   const negCaught = neg.failures.some((f) => f.includes('empty class'))
+  report.pinnedNext = PINNED_NEXT
   report.positive = pos
+  report.pinned = pin
   report.negative = { ...neg, caughtEmptyClass: negCaught }
   report.seconds = Math.round((Date.now() - t0) / 1000)
 
   const problems = []
   if (pos.failures.length) problems.push(...pos.failures.map((f) => `positive: ${f}`))
-  if (applied && !negCaught) problems.push('negative: skipping step 5 did not produce empty classes, so the check can no longer see the failure it exists for')
+  if (pin.failures.length) problems.push(...pin.failures.map((f) => `pinned (Next ${PINNED_NEXT}): ${f}`))
+  if (applied && !negCaught) problems.push(`negative: skipping step 5 on Next ${PINNED_NEXT} did not produce empty classes, so the check can no longer see the failure it exists for`)
   report.passed = problems.length === 0
   report.problems = problems
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 2))
@@ -504,7 +526,8 @@ async function main() {
     '| Run | Result |',
     '|---|---|',
     `| Positive (Quick start as written) | ${pos.failures.length ? pos.failures.length + ' failure(s)' : 'all checks pass, light and dark'} |`,
-    `| Negative (step 5 skipped) | ${!applied ? 'not applicable' : negCaught ? 'fails on empty classes, as it should' : 'did NOT fail'} |`,
+    `| Pinned (as written, Next ${PINNED_NEXT}) | ${pin.failures.length ? pin.failures.length + ' failure(s)' : 'all checks pass, light and dark'} |`,
+    `| Negative (step 5 skipped, Next ${PINNED_NEXT}) | ${!applied ? 'not applicable' : negCaught ? 'fails on empty classes, as it should' : 'did NOT fail'} |`,
     '',
     `Button ${lt.buttonHeight ?? '?'}px, background ${lt.buttonBackground ?? '?'}; ${lt.graphiteDefined ?? '?'} --graphite-* defined, ${lt.graphiteReads ?? '?'} reads checked.`,
     ...(report.warnings.length ? ['', ...report.warnings.map((w) => `> Warning: ${w}`)] : []),

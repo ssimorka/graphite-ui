@@ -8,7 +8,8 @@
 # It exists because of 2026-10-30: Next 16.4's scaffold started running CSS
 # modules through Tailwind, and every Graphite component rendered with
 # class="", build green, nothing in the console. No PR of ours caused it, so
-# a PR-only check would not have seen it. Hence the nightly run.
+# a PR-only check would not have seen it. Hence the nightly run. Next 16.5
+# fixed it upstream (2026-12-03), so the runs about step 5 pin Next 16.4.6.
 #
 # Two jobs. `cold-start` tests the code: it builds this commit and points the
 # walkthrough at that build. `live` tests what a developer actually gets: the

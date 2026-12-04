@@ -464,7 +464,14 @@ a trace, which is what "no bypass" is meant to cost.
   `condition: { not: { path: /\.module\.css$/ } }`, which also covers
   `.module.scss`. Checked against `next build` and `next dev`. A new scaffold
   default can break this again with no PR of ours, which is what the cold-start
-  smoke test is for. Three traps an adopter hits: the theme file is required even
+  smoke test is for. **Next 16.5.0 fixed it upstream** (scaffold default from
+  2026-12-03, same Tailwind rule): a bare `.module.css` stays scoped on 16.5.0
+  and is stripped on 16.4.6, verified 2026-12-04. That turned cold-start red,
+  because its negative run (step 5 skipped) could no longer fail. Step 5 stays,
+  scoped in the copy to 16.4 and harmless after, and cold-start now builds three
+  apps: positive on @latest, plus pinned (step 5) and negative (no step 5) on
+  `PINNED_NEXT` (16.4.6) in `scripts/cold-start/run.mjs`. Retire step 5 and the
+  pin only once 16.4 no longer matters to adopters. Three traps an adopter hits: the theme file is required even
   with the provider (the provider stamps colors only), Plex must be loaded under
   its real name (Fontsource works; `next/font` hashes the family name, so the
   theme never matches it), and the starter's `globals.css` rules override the
