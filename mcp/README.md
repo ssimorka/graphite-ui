@@ -16,8 +16,18 @@ when a token is set.
 
 ## Run it
 
-Needs Node 22.22 or later and `pnpm install`. It speaks stdio, so point a client
-at the file by absolute path (it finds the repo root itself):
+Requirements:
+
+- **Node 22.22 or later.** The server imports the repo's `.ts` files directly,
+  which needs Node's built-in type stripping. On Node 20 it fails at startup.
+- **pnpm 10** for `pnpm install`. pnpm 9 rejects this repo's
+  `pnpm-workspace.yaml`. If `pnpm -v` shows 9, run `corepack enable` and
+  `corepack prepare pnpm@10 --activate`, or `npm i -g pnpm@10`.
+
+Check with `node -v` and `pnpm -v`, then run `pnpm install` from the repo root.
+
+It speaks stdio, so point a client at the file by absolute path (it finds the
+repo root itself):
 
 ```json
 {
