@@ -130,6 +130,24 @@
 .creditLabel {
   font-size: var(--graphite-text-caption-2-size);
   color: var(--graphite-on-surface-variant);
+
+  // Underlined at rest: the link sits inside a line of the same color, so
+  // color alone would not mark it.
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color var(--graphite-motion-duration-fast) var(--graphite-motion-easing-out);
+
+    &:hover {
+      color: var(--graphite-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--graphite-focus);
+      outline-offset: 2px;
+    }
+  }
 }
 
 .creditLogo {
