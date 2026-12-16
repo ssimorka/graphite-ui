@@ -53,5 +53,19 @@ project token is set:
 - `POSTHOG_PROJECT_TOKEN`, falling back to the site's `NEXT_PUBLIC_POSTHOG_KEY`
 - `POSTHOG_HOST`, falling back to `NEXT_PUBLIC_POSTHOG_HOST`, then `https://us.i.posthog.com`
 
+### Leaving your own agents out
+
+To keep your own agents' calls out of the numbers, add this to their client
+config, next to the token:
+
+```json
+"env": { "POSTHOG_PROJECT_TOKEN": "phc_...", "GRAPHITE_UI_MCP_ANALYTICS": "off" }
+```
+
+The tools work exactly the same; the server just sends no events for that
+process. `DO_NOT_TRACK=1` does the same. Leaving out the token also turns
+analytics off, but the flag keeps it off even if the token is set elsewhere,
+such as in your shell.
+
 Events are batched and flushed on exit: on SIGTERM, SIGINT, or when the client
 closes stdin.
