@@ -108,7 +108,16 @@ export function SiteFooter() {
               8 color scales · 32 roles · WCAG AA and AAA
             </p>
             <div className={styles.credit}>
-              <span className={styles.creditLabel}>Built by Simorka Designs</span>
+              <span className={styles.creditLabel}>
+                Designed and built by{' '}
+                <a
+                  href="https://www.simorkadesigns.com/?utm_source=graphite-ui&utm_medium=site&utm_campaign=footer"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Stephan Simorka
+                </a>
+              </span>
               <a
                 href="https://simorkadesigns.com/"
                 target="_blank"

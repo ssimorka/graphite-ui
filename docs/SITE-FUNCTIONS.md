@@ -67,7 +67,8 @@ action.
 
 **`SiteFooter`** ([`components/sections/site-footer.tsx`](../components/sections/site-footer.tsx))
 closes every page: the brand and tagline, four link columns (Docs, Components,
-Foundations, Resources), a stats line, and the Built by credit.
+Foundations, Resources), a stats line, and the credit ("Designed and built by Stephan Simorka",
+the name linking to simorkadesigns.com, beside the Simorka Designs logo).
 
 ## Routes
 
