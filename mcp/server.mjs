@@ -16,6 +16,8 @@
 // project token is set, so forks and local runs send nothing by default. It
 // reads POSTHOG_PROJECT_TOKEN, falling back to the site's NEXT_PUBLIC_POSTHOG_KEY,
 // and POSTHOG_HOST, falling back to NEXT_PUBLIC_POSTHOG_HOST, then US cloud.
+// Your own agents can opt out with GRAPHITE_UI_MCP_ANALYTICS=off (or the
+// DO_NOT_TRACK=1 convention): the tools work the same, and nothing is sent.
 //
 // stdout is the protocol channel. Never log to it: use console.error.
 import fs from 'node:fs'
@@ -42,7 +44,10 @@ const server = new McpServer({ name: 'graphite-ui', version: pkg.version })
 
 const TOKEN = process.env.POSTHOG_PROJECT_TOKEN || process.env.NEXT_PUBLIC_POSTHOG_KEY
 const HOST = process.env.POSTHOG_HOST || process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com'
-const posthog = TOKEN ? new PostHog(TOKEN, { host: HOST }) : null
+const OPTED_OUT =
+  /^(off|0|false|no)$/i.test(process.env.GRAPHITE_UI_MCP_ANALYTICS ?? '') ||
+  /^(1|true|yes)$/i.test(process.env.DO_NOT_TRACK ?? '')
+const posthog = TOKEN && !OPTED_OUT ? new PostHog(TOKEN, { host: HOST }) : null
 if (posthog) instrument(server, posthog)
 
 // --- data ------------------------------------------------------------------
@@ -154,4 +159,4 @@ process.stdin.on('end', () => shutdown())
 process.stdin.on('close', () => shutdown())
 
 await server.connect(new StdioServerTransport())
-console.error(`graphite-ui mcp: ready (analytics ${posthog ? 'on' : 'off'})`)
+console.error(`graphite-ui mcp: ready (analytics ${posthog ? 'on' : OPTED_OUT ? 'off, opted out' : 'off'})`)
