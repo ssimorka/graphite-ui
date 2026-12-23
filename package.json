@@ -25,23 +25,23 @@
     "code-tab-check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --import ./scripts/lib/register-alias.mjs scripts/code-tab-check.mjs"
   },
   "dependencies": {
-    "@carbon/icons-react": "^11.91.0",
-    "@carbon/react": "^1.119.0",
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "@posthog/mcp": "^1.16.0",
+    "@carbon/icons-react": "^11.94.0",
+    "@carbon/react": "^1.123.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@posthog/mcp": "^1.16.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "next": "^16.4.6",
-    "posthog-js": "^1.450.1",
-    "posthog-node": "^6.10.1",
+    "next": "^16.5.3",
+    "posthog-js": "^1.467.2",
+    "posthog-node": "^6.13.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-is": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^25.9.9",
-    "@types/react": "^19.3.0",
+    "@types/node": "^25.9.13",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "sass": "^1.106.1",
     "typescript": "^6.0.3"
