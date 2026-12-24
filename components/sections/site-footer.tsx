@@ -3,6 +3,7 @@
 import { Grid, Column } from '@carbon/react'
 import { Brand } from '@/components/brand'
 import { kitLink } from '@/lib/kit-links'
+import { ArticleSignup } from './article-signup'
 import styles from './site-footer.module.scss'
 
 // The kit's four link columns. Targets point at what exists today: the docs
@@ -77,6 +78,7 @@ export function SiteFooter() {
                 A design system built from one color. Automated checks compare
                 its components and tokens to the Figma kit.
               </p>
+              <ArticleSignup />
             </div>
 
             <nav className={styles.links} aria-label="Footer links">
