@@ -9,7 +9,7 @@ import type { KitDestination, KitEdition, KitPlacement } from './kit-links'
 // a public project key (it ships in the bundle by design) and lives in the
 // deployment's environment, never in the repo.
 //
-// What is sent: pageviews (client-side route changes included) and the two
+// What is sent: pageviews (client-side route changes included) and the
 // events below. No autocapture and no session recording: the events are the
 // whole list, so adding one is a deliberate edit here.
 
@@ -45,6 +45,8 @@ type Events = {
   }
   // How, never which: the color itself is not sent.
   theme_created: { method: Exclude<ColorMethod, 'reset'> | 'other' }
+  // The footer's Get my next article form. No email address is sent.
+  newsletter_signup_submitted: { placement: 'footer' }
 }
 
 /** Sends one event. A no-op until `initAnalytics` has run with a key. */

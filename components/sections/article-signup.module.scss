@@ -1,0 +1,35 @@
+// "Get my next article", under the footer's tagline. Governed TextInput and
+// Button do the drawing; this file only lays them out.
+.signup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphite-space-03);
+  margin-top: var(--graphite-space-04);
+  max-width: 20rem;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--graphite-text-body-2-size);
+  line-height: var(--graphite-text-body-2-line-height);
+  font-weight: var(--graphite-text-weight-semibold);
+  color: var(--graphite-on-surface);
+}
+
+.lede {
+  margin: 0;
+  font-size: var(--graphite-text-body-3-size);
+  line-height: var(--graphite-text-body-3-line-height);
+  color: var(--graphite-on-surface-variant);
+}
+
+// The field takes the width; the button keeps its label's.
+.row {
+  display: flex;
+  align-items: flex-end;
+
+  > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+}
