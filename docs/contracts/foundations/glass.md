@@ -60,12 +60,13 @@ rules:
   - The focus ring on glass is `on-surface`. `focus` does not hold 3:1 on it.
   - Hover is a wash of `on-surface` at 8%, so the row still reads as glass. A selected row keeps its solid container.
   - Glass that carries a list to read adds `surface` at 8% over the pane. This is the reading weight.
+  - Glass that reports a status carries it. A toast adds its status container color at 45% over the pane, and keeps the status color on its icon and stripe, so color is never the only signal.
   - Each surface names glass or solid in its own component contract.
   - Under `prefers-reduced-transparency` or `prefers-contrast` more, or with no backdrop-filter support, glass becomes `glass-solid` with no filter. Under more contrast it also takes a 1px `outline` edge.
   - Under `forced-colors` it is Canvas with CanvasText and a 1px border.
 prohibitions:
   - Never put blur after the bend in the filter. The page shows through sharp along the edges.
-  - Never use `primary`, `focus` or a status color for text on glass.
+  - Never use `primary`, `focus` or a status color for text on glass, tinted or not.
   - Never use glass for the page, inputs, tables, contained lists or long reading.
   - Never nest glass in glass. The inner pane sees only its parent, not the page.
   - Never write `backdrop-filter` outside `components/ui/_glass.scss`.
@@ -148,9 +149,24 @@ the highlight's peak and the foot. The figure is the worst case.
 | `primary` | 3.97 | 3.63 | not for text |
 | `focus` | 2.55 | 2.40 | not allowed |
 
+With the status tint, the worst case over all four statuses:
+
+| On a status toast | Light | Dark |
+|---|---|---|
+| `on-surface` | 11.67 | 7.29 |
+| The status icon | 5.05 | 5.23 |
+
 AA holds everywhere it is allowed. AAA (7:1) holds in Light with `on-surface`,
-and does not hold in Dark. The site's own dark values model at 2.08 at the
+and does not hold in Dark, except on a status toast, where the tint
+lifts it past 7:1. The site's own dark values model at 2.08 at the
 highlight's peak, which is why they are not copied.
+
+#### The status tint
+
+Decided 2026-12-28 from two versions drawn on the kit's toast, one with the
+status only in the icon and stripe, one with it in the glass too. The tinted
+one was chosen: a success and an error tell apart at a glance. `toast.md` still
+describes today's solid fill, and changes when Toast moves to glass.
 
 #### Side effects
 
