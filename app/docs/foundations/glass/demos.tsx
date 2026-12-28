@@ -7,6 +7,8 @@ import { KitIcon } from '@/components/kit-icon'
 import { Button } from '@/components/ui/button'
 import { RadioButtonGroup } from '@/components/ui/radio-button-group'
 import { Toggle } from '@/components/ui/toggle'
+import { useTheme } from '@/components/theme-provider'
+import { buildGraphiteVars } from '@/lib/color.js'
 import { InlineCode } from '../spacing/inline-code'
 import type { GlassToken } from './read-glass'
 import styles from './glass.module.scss'
@@ -281,23 +283,35 @@ export function GlassStates() {
 
 // ------------------------------------------------------------------ contrast
 
+// These two are pinned: light glass on white and dark glass on black, whatever
+// theme the page is in. Each figure carries its own theme's variables, so it
+// still follows the source color. Letting them switch showed dark glass on the
+// white page and light glass on the black one, which is no one's real page.
+const PINNED = [
+  { theme: 'light', kind: 'white', title: 'Light glass', caption: 'Light glass on a white page.' },
+  { theme: 'dark', kind: 'black', title: 'Dark glass', caption: 'Dark glass on a black page.' },
+] as const
+
 export function GlassContrast() {
+  const { lightBundle, darkBundle, ramps } = useTheme()
   return (
     <div className={styles.pair}>
-      {(['white', 'black'] as const).map((kind) => (
-        <figure key={kind} className={styles.figure}>
-          <div className={`${styles.stage} ${styles.short}`}>
-            <Behind kind={kind} />
-            <div className={`${styles.pane} ${styles.centered}`}>
-              <p className={styles.paneTitle}>Over pure {kind}</p>
-              <p className={styles.paneText}>This text still has to be easy to read.</p>
+      {PINNED.map(({ theme, kind, title, caption }) => {
+        const bundle = theme === 'light' ? lightBundle : darkBundle
+        const vars = bundle && ramps ? buildGraphiteVars(bundle, bundle.states, ramps, theme) : {}
+        return (
+          <figure key={theme} className={styles.figure}>
+            <div className={`${styles.stage} ${styles.short}`} data-theme={theme} style={vars as CSSProperties}>
+              <Behind kind={kind} />
+              <div className={`${styles.pane} ${styles.centered}`}>
+                <p className={styles.paneTitle}>{title}</p>
+                <p className={styles.paneText}>The same in both themes, so you can compare them.</p>
+              </div>
             </div>
-          </div>
-          <figcaption className={styles.small}>
-            {kind === 'white' ? 'The hardest page for dark glass.' : 'The hardest page for light glass.'}
-          </figcaption>
-        </figure>
-      ))}
+            <figcaption className={styles.small}>{caption}</figcaption>
+          </figure>
+        )
+      })}
     </div>
   )
 }

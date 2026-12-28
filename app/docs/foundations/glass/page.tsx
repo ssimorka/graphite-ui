@@ -107,7 +107,7 @@ export default function GlassPage() {
             <GlassContrast />
             <p className={styles.note}>
               Every change is checked against 288 source colors in both themes, over white, black and full-strength
-              color. Text passes AA on all of them.
+              color. Text passes AA on all of them, including dark glass over white and light glass over black.
             </p>
           </section>
 
