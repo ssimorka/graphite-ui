@@ -169,9 +169,13 @@ the site can layer them over this.
 #### What the kit can and cannot show
 
 Figma can carry the tint, wash, glow, rim, edge, lip, foot and a background
-blur. It cannot carry the bend, the cap or backdrop contrast. There the kit has
-no opinion and the code keeps its own (rule 7's tie-break). Figma's native
-Glass effect was tried on 2026-12-06 and rejected: it bends only the rim.
+blur. It can carry the dark cap too: a 40% grey fill set to Darken, first in
+the stack. In Light, a 44% grey fill set to Lighten stands in for the contrast
+and brightness lift. Both were tried on real components on 2026-12-28.
+
+It cannot carry the bend. There the kit has no opinion and the code keeps its
+own (rule 7's tie-break). Figma's native Glass effect was tried on 2026-12-06
+and rejected: it bends only the rim.
 
 #### Checks to build
 
