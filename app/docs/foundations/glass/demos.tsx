@@ -15,7 +15,7 @@ import styles from './glass.module.scss'
 
 // ---------------------------------------------------------------- backdrops
 
-export type Backdrop = 'art' | 'text' | 'white' | 'black'
+type Backdrop = 'art' | 'text' | 'white' | 'black'
 
 const BACKDROPS: { value: Backdrop; label: string }[] = [
   { value: 'art', label: 'Art' },
@@ -25,7 +25,7 @@ const BACKDROPS: { value: Backdrop; label: string }[] = [
 ]
 
 /** What sits behind the glass. Decoration, so hidden from assistive tech. */
-export function Behind({ kind }: { kind: Backdrop }) {
+function Behind({ kind }: { kind: Backdrop }) {
   return (
     <div className={`${styles.behind} ${styles[kind]}`} aria-hidden="true">
       {kind === 'art' ? <GenerativeArt className={styles.art} /> : null}
@@ -49,7 +49,7 @@ export function Behind({ kind }: { kind: Backdrop }) {
 // Each layer, and the variables that switch it off. They are set on the pane
 // itself, so this page takes the real recipe apart rather than drawing a copy.
 const CLEAR = 'transparent'
-export const LAYERS: { id: string; label: string; text: string; off: Record<string, string> }[] = [
+const LAYERS: { id: string; label: string; text: string; off: Record<string, string> }[] = [
   {
     id: 'bend',
     label: 'Bend',
@@ -105,7 +105,7 @@ const spot = (el: HTMLElement) => {
 }
 
 /** A pane you can move with a pointer or the arrow keys, kept inside its stage. */
-export function MovablePane({ style, children }: { style?: CSSProperties; children: ReactNode }) {
+function MovablePane({ style, children }: { style?: CSSProperties; children: ReactNode }) {
   const pane = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState<{ x: number; y: number } | null>(null)
   const grab = useRef<{ dx: number; dy: number } | null>(null)
@@ -235,8 +235,7 @@ export function GlassLayers() {
 
 const ROWS = ['Rename', 'Duplicate', 'Move to', 'Share']
 
-/** `brief` is the home page's: plain captions, and two toasts so the page keeps to a few panes. */
-export function GlassStates({ brief = false }: { brief?: boolean }) {
+export function GlassStates() {
   return (
     <div className={styles.pair}>
       <figure className={styles.figure}>
@@ -251,14 +250,8 @@ export function GlassStates({ brief = false }: { brief?: boolean }) {
           </ul>
         </div>
         <figcaption className={styles.small}>
-          {brief ? (
-            'A menu is a slightly heavier pane, so the page goes quiet behind the words.'
-          ) : (
-            <>
-              Hover is a wash of <code>on-surface</code> at 8%, shown on the second row. The list also adds
-              the reading weight, a little more of the surface so the page quiets down behind it.
-            </>
-          )}
+          Hover is a wash of <code>on-surface</code> at 8%, shown on the second row. The list also adds the
+          reading weight, a little more of the surface so the page quiets down behind it.
         </figcaption>
       </figure>
       <figure className={styles.figure}>
@@ -272,9 +265,7 @@ export function GlassStates({ brief = false }: { brief?: boolean }) {
                 ['danger', 'Export failed'],
                 ['info', 'New version'],
               ] as const
-            )
-              .filter(([status]) => !brief || status === 'success' || status === 'danger')
-              .map(([status, title]) => (
+            ).map(([status, title]) => (
               <li key={status} className={`${styles.status} ${styles[status]}`}>
                 {title}
               </li>
@@ -282,9 +273,8 @@ export function GlassStates({ brief = false }: { brief?: boolean }) {
           </ul>
         </div>
         <figcaption className={styles.small}>
-          {brief
-            ? 'A toast takes the color of its news, and keeps a stripe so color is never the only signal.'
-            : 'A status tints the glass and keeps its stripe. In a toast it keeps its icon too, so color is never the only signal.'}
+          A status tints the glass and keeps its stripe. In a toast it keeps its icon too, so color is never
+          the only signal.
         </figcaption>
       </figure>
     </div>

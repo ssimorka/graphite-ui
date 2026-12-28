@@ -9,7 +9,7 @@ import { StatusIcon } from './notification'
 import styles from './toast.module.scss'
 
 /**
- * Contract: docs/contracts/toast.md (2.0.0)
+ * Contract: docs/contracts/toast.md (3.0.0)
  *
  * The kit's Notification - Toast (84336:35011): Status × High contrast ×
  * Actionable, with Title, Message, Time and Close. It shares Notification's

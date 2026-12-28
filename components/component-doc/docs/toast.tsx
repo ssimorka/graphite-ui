@@ -16,7 +16,7 @@ export function toastDoc(): ComponentDocConfig {
       "import { ToastProvider, useToast } from '@/components/ui/toast'",
     anatomy: <ToastStill variant="success" />,
     anatomyLede:
-      'The status icon and the stripe in the status colour; the title over the message; a time stamp, or an action, under them; and the close at the top right. It rises from the bottom of the window over everything else, with the overlay shadow. Only one shows at a time; the next waits its turn.',
+      'The status icon and the stripe in the status colour; the title over the message; a time stamp, or an action, under them; and the close at the top right. It rises from the bottom of the window over everything else, on glass tinted by its status. Only one shows at a time; the next waits its turn.',
     variantsLede:
       'Status sets the colours and the icon, as Notification’s does. High contrast inverts the fill. Actionable puts a small button where the time stamp would be.',
     variants: [
@@ -45,7 +45,7 @@ export function toastDoc(): ComponentDocConfig {
       ['Live region', <>The host is a polite live region named “Notifications”, so each toast is announced as it arrives. An error is an <code>alert</code> and interrupts.</>],
       ['Timing', 'Six seconds by default. The countdown holds while the pointer or keyboard focus is on the toast, and resumes where it stopped. Errors stay until closed.'],
       ['Close', <>A button named “Dismiss notification”. The action and close are reachable with Tab, as anything else on the page.</>],
-      ['Contrast', 'Text is on-surface on every status container, Notification’s swept pairs; high contrast is background on on-background.'],
+      ['Contrast', 'Text is on-surface on glass with every status tint, swept over the worst page behind it; high contrast is background on on-background.'],
       ['Motion', 'It rises from the bottom at the base step and leaves at fast. Under reduced motion it fades in and out in place.'],
     ],
     parityLede:

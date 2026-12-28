@@ -29,7 +29,7 @@ export type MenuItem =
     }
   | { kind: 'separator' }
 
-/** Contract: docs/contracts/menu.md (2.2.0) */
+/** Contract: docs/contracts/menu.md (3.0.0) */
 type MenuProps = {
   trigger: (props: {
     onClick: () => void

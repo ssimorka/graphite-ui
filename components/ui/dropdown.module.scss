@@ -1,4 +1,5 @@
 @use './form-parts' as parts;
+@use './glass';
 @use './overlay-motion';
 
 @include overlay-motion.defs;
@@ -172,8 +173,8 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  background: var(--graphite-surface);
-  box-shadow: var(--graphite-shadow-overlay);
+  // Glass, at the reading weight a list takes (foundations/glass.md).
+  @include glass.pane($read: true);
   // The shared overlay entrance at fast, grown from the trigger's edge; the
   // floating list sets its origin inline when it flips above. No entrance
   // when opened from the keyboard, and no exit: the list unmounts on choose.
@@ -197,7 +198,7 @@
   gap: var(--graphite-space-05);
   min-height: var(--h);
   padding-inline: var(--graphite-space-05);
-  color: var(--graphite-on-surface-variant);
+  color: var(--graphite-on-surface);
   font-size: var(--graphite-text-body-3-size);
   line-height: var(--graphite-text-body-3-line-height);
   cursor: pointer;
@@ -218,10 +219,7 @@
 .active::before,
 .selected::before { display: none; }
 
-.active {
-  background: var(--graphite-surface-variant);
-  color: var(--graphite-on-surface);
-}
+.active { @include glass.hover; }
 
 .selected {
   background: var(--graphite-primary-container);
@@ -231,7 +229,7 @@
 // The active row the keyboard is on: the kit's 2px focus border inside it.
 .trigger:focus-visible + .list .active,
 .open:focus-visible + .list .active {
-  box-shadow: inset 0 0 0 2px var(--graphite-primary-focus);
+  box-shadow: inset 0 0 0 2px var(--graphite-on-surface);
 }
 
 .optionLabel {
@@ -263,7 +261,7 @@
 
 .combo.errored:focus-within { box-shadow: inset 0 0 0 2px var(--graphite-danger); }
 
-.combo:focus-within + .list .active { box-shadow: inset 0 0 0 2px var(--graphite-primary-focus); }
+.combo:focus-within + .list .active { box-shadow: inset 0 0 0 2px var(--graphite-on-surface); }
 
 .input {
   flex: 1;
@@ -319,7 +317,7 @@
   align-items: center;
   min-height: var(--h);
   padding-inline: var(--graphite-space-05);
-  color: var(--graphite-on-surface-variant);
+  color: var(--graphite-on-surface);
   font-size: var(--graphite-text-body-3-size);
   line-height: var(--graphite-text-body-3-line-height);
 }

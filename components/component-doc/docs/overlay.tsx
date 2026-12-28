@@ -39,7 +39,7 @@ export function overlayDoc(): ComponentDocConfig {
     dos: [
       'Call useOverlay from any new floating surface, and pass it switches rather than adding listeners of your own.',
       'Turn trapFocus on for anything that blocks the page, and leave it off for anything the reader can ignore.',
-      'Declare elevation and shadow in the new overlay’s own contract: elevation-01 for the surface and shadow-overlay for the lift, with no edge, as the kit draws its overlays.',
+      'Declare elevation and shadow in the new overlay’s own contract: glass for the surface, or elevation-01 with shadow-overlay where it stays solid.',
       'Use usePresence for an exit: it holds the overlay for the fast step after it closes, and never renders one that was not open. The no-nesting checks depend on that.',
     ],
     donts: [

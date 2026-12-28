@@ -1,23 +1,23 @@
 @use '@carbon/styles/scss/type';
 @use '../ui/glass';
 
-// The home hero. Art edge to edge, one pane of glass over it.
+// The home hero. Art edge to edge, and Graphite's own interface on glass over it.
 
 .hero {
   position: relative;
   display: grid;
-  place-items: center;
+  align-items: center;
   // Up under the fixed 64px header, so the header has something to be glass over.
   margin-top: -4rem;
   min-height: min(56rem, 100svh);
   padding: calc(4rem + var(--graphite-space-07)) var(--graphite-space-05) var(--graphite-space-07);
-  overflow: hidden;
   background: var(--graphite-surface);
 }
 
 .art {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 
   canvas {
     display: block;
@@ -26,10 +26,23 @@
   }
 }
 
+.inner {
+  position: relative;
+  display: grid;
+  gap: var(--graphite-space-06);
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+
+  @media (min-width: 1056px) {
+    grid-template-columns: minmax(0, 40rem) 20rem;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
 .pane {
   @include glass.pane;
-  position: relative;
-  width: min(44rem, 100%);
   padding: var(--graphite-space-06) var(--graphite-space-05) var(--graphite-space-07);
 
   @media (min-width: 672px) {
@@ -91,6 +104,24 @@
   outline-offset: 3px;
 }
 
+.scales {
+  display: grid;
+  gap: 2px;
+  // As wide as the six picks above it: six at 40, five gaps of 8.
+  max-width: 17.5rem;
+  margin-top: var(--graphite-space-05);
+}
+
+.scale {
+  display: flex;
+  height: var(--graphite-space-03);
+
+  span {
+    flex: 1;
+    transition: background-color var(--graphite-motion-duration-slow) var(--graphite-motion-easing-out);
+  }
+}
+
 .ctas {
   display: flex;
   flex-direction: column;
@@ -112,12 +143,63 @@
 .quiet.quiet:hover { color: var(--graphite-on-surface); }
 .quiet.quiet:hover { @include glass.hover; }
 
-// ------------------------------------------------------------- source strip
-.strip {
-  padding: var(--graphite-space-09) 0 var(--band-pad);
-  background: var(--graphite-surface);
-  border-bottom: 1px solid var(--graphite-surface-variant);
+// ------------------------------------------------------------------- stage
+// Where the interface floats: the menu, and the toast that answers it. Beside
+// the headline the open menu's height is always held, so nothing moves as it
+// comes and goes. On a phone it is held only while the menu is open.
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphite-space-06);
+  width: 100%;
+}
 
-  // It follows the hero rather than sitting in it, so its own lead-in goes.
-  :global(.hero__source-strip) { margin-top: 0; }
+.menu {
+  position: relative;
+  // Over the toast, on a phone where the menu can reach it.
+  z-index: 1;
+
+  > span { width: 100%; }
+  [role='menu'] { right: 0; }
+
+  // The trigger's 48, the menu's four rows and its rule.
+  &:has([role='menu']) { min-height: 17rem; }
+
+  @media (min-width: 1056px) { min-height: 17rem; }
+}
+
+// The trigger sits straight on the art, so it is solid: glass inside a pane of
+// glass could not see the page, and the menu that hangs from it is the glass.
+.trigger.trigger {
+  width: 100%;
+  background: var(--graphite-surface);
+  color: var(--graphite-on-surface);
+
+  &:hover {
+    background: var(--graphite-elevation-02);
+    color: var(--graphite-on-surface);
+  }
+
+  svg {
+    margin-left: auto;
+    transition: rotate var(--graphite-motion-duration-fast) var(--graphite-motion-easing-out);
+  }
+
+  &[aria-expanded='true'] svg { rotate: 180deg; }
+}
+
+.toast {
+  min-height: 5.5rem;
+
+  > * {
+    width: 100%;
+    animation: arrive var(--graphite-motion-duration-base) var(--graphite-motion-easing-out) both;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--graphite-space-05) * var(--graphite-motion-travel));
+  }
 }

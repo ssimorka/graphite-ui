@@ -1,6 +1,6 @@
 ---
 component: Dropdown
-version: 1.3.0
+version: 2.0.0
 wave: 2
 slots:
   - name: Label
@@ -11,7 +11,7 @@ slots:
     notes: The kit's Dropdown input. The value (or the Prompt text) in Body/3 on-surface, and a 16px chevron that turns over while open; in Error and Warning the status glyph comes before the chevron.
   - name: List
     required: true
-    notes: The kit's private _Dropdown menu list, under the trigger at its width, on surface with the overlay shadow, seven rows tall before it scrolls. Rows are the private _Dropdown list item at the trigger's height.
+    notes: The kit's private _Dropdown menu list, under the trigger at its width, on glass, seven rows tall before it scrolls. Rows are the private _Dropdown list item at the trigger's height.
   - name: Supporting text
     required: false
     notes: Help, error or warning text under the trigger (beside it, Inline).
@@ -39,19 +39,19 @@ props:
     notes: Readable, not changeable; the chevron is hidden, and an empty value reads "No option selected", as the kit draws it.
 tokens:
   - name: surface-variant
-    usage: The trigger's fill, and a row under the pointer or the keyboard.
+    usage: The trigger's fill.
   - name: outline
     usage: The trigger's bottom rule, the rule 16 in at the top of each row, and the combo box's divider before the chevron.
-  - name: surface
-    usage: The list's fill.
+  - name: glass
+    usage: The list, at the reading weight (foundations/glass.md), and glass-hover for a row under the pointer or the keyboard. The recipe carries the overlay shadow.
   - name: on-surface
-    usage: The value and Prompt text, the chevron, the active and selected rows' labels, the multi-select's checkbox glyph and the "All" row's label.
+    usage: The value and Prompt text, the chevron, every row's label, "No matches", the ring on the row the keyboard is on, the multi-select's checkbox glyph and the "All" row's label.
   - name: on-surface-variant
-    usage: The label, help text and the rows' labels at rest; the combo box's empty-field text and "No matches".
+    usage: The label, help text and the combo box's empty-field text.
   - name: primary-container
     usage: The selected row's fill.
   - name: primary
-    usage: The focus ring and the active row's border through primary-focus; the disabled fill and content through primary-disabled and primary-disabled-content.
+    usage: The trigger's focus ring through primary-focus; the disabled fill and content through primary-disabled and primary-disabled-content.
   - name: danger
     usage: The error ring, the error text and the error glyph's triangle.
   - name: warning
@@ -98,8 +98,9 @@ prohibitions:
 ### Dropdown
 - **Slots:** Label (required), trigger (required), list (required), supporting text.
 - **Props:** options, value / onChange, placeholder, size (sm, md, lg), layout (fixed, inline, fluid), helpText / errorText / warningText, disabled, readOnly.
-- **Tokens:** `surface-variant` trigger with an `outline` rule; `surface` list with the overlay `shadow`; `primary-container` selected; `on-surface` and `on-surface-variant` text.
+- **Tokens:** `surface-variant` trigger with an `outline` rule; `glass` list; `primary-container` selected; `on-surface` rows.
 - **Composition rules:** The select-only combobox; Select is the default and shares this list and its keyboard (1.2.2, a patch: the behaviour moved into `useSelectOnly` unchanged so Select could use it, and the select-only list is now drawn on `<body>` against its trigger, so a clipping container cannot cut it off; the Combo box and Multi-select lists still open in place); the other kinds extend this contract.
 - **Prohibitions:** No unlabelled dropdown; no dropdown of actions.
 - **Kit parity** (#287, 1.0.0): the Dropdown kind, Dropdown - Default (`14032:290635`) and - Fluid (`14505:302528`), with the private menu list, list item (Single select) and chevron sets, on every axis but Skeleton, which has no counterpart by rule. 1.1.0 (#287, part 2) adds the Combo box kind, Dropdown - Combo box - Default (`14032:290976`) and - Fluid (`14505:304219`). 1.2.0 (#287, parts 3 and 4) adds Multi-select, Dropdown - Multi-select - Default (`14032:291311`) and - Fluid (`14530:300220`), and Filterable multi-select, Default (`14032:291673`) and Fluid (`45988:11486`), with the private list item's Multi-select type and the parent checkbox set. Recorded rather than copied: the Filterable multi-select sets default to State=Hover; the code has no default state to set. The kit draws the Filterable trigger's clear whenever something is chosen; here it clears what was typed and shows only while there is text, as the count Tag already clears the choice. The count Tag is the governed Tag; since #294 a one-digit count is 52 wide, as the kit draws it. Recorded rather than copied, or kept as drawn: the trigger is drawn on surface-variant with an outline rule, not the field shell's elevation-01 and outline-strong, consistently across all eight Dropdown sets, so it is kept as the Dropdown's own (rule 7). The Prompt text binds on-surface, the value's colour, where other fields' placeholders are quieter; kept as drawn. The AI layer and AI label instanced in these variants belong to the permanently ungoverned AI sets and are not built. The Fluid label's tooltip trigger is not drawn, as the other fields' Fluid labels do not take one.
 - **Motion** (2026-10-24, 1.3.0). The list grows from the trigger edge it hangs from, and appears at once when opened from the keyboard.
+- **Glass** (2026-12-28, 2.0.0, a major: the surface changed). The list was `surface` with a `surface-variant` hover and `on-surface-variant` rows. A chosen row keeps its solid `primary-container`. Select opens this same list, so it is glass there too (select.md 4.0.0). Code leads for glass; the kit's list follows.

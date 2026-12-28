@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motionMs } from '@/lib/motion'
 import type { MotionDuration } from '@/lib/motion'
 
-/** Contract: docs/contracts/overlay.md (2.1.0) — the shared Wave 5 base. */
+/** Contract: docs/contracts/overlay.md (2.2.0) — the shared Wave 5 base. */
 export type DismissOptions = {
   open: boolean
   /**

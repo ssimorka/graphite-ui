@@ -1,7 +1,7 @@
 ---
 foundation: Glass
 version: 1.0.0
-status: foundation built, components to follow  # see "Where this stands"
+status: built; Menu, Toast, Dropdown and Select are on it, the rest to follow  # see "Where this stands"
 source: simorkadesigns.com, components/site/_float.scss and app/layout.tsx in ssimorka/simorka-design, read 2026-12-27
 declared_in: glassFor in lib/color.js, components/ui/_glass.scss (the recipe) and components/ui/glass-filter.tsx (the ripple)
 checked_by: scripts/color.test.mjs, scripts/glass-check.mjs, scripts/drift-check.mjs
@@ -97,8 +97,10 @@ material this contract and the code are authoritative, and the kit follows with
 its `Graphite Glass` collection and `Glass/*` styles (decided 2026-12-28).
 
 The foundation is built: the tokens, the recipe, the ripple, the checks and the
-Glass docs page. No component uses it yet. Each one moves through its own
-contract, starting with `overlay.md`, and the kit's set moves with it.
+Glass docs page. On it since 2026-12-28: Menu (and Menu buttons, which open
+one), Toast, and Dropdown's list, which Select shares. Each moved through its
+own contract. Popover, Date picker and Time picker are still solid. The kit's
+sets have not moved yet.
 
 #### How it is built, back to front
 
@@ -177,8 +179,8 @@ highlight's peak, which is why they are not copied.
 
 Decided 2026-12-28 from two versions drawn on the kit's toast, one with the
 status only in the icon and stripe, one with it in the glass too. The tinted
-one was chosen: a success and an error tell apart at a glance. `toast.md` still
-describes today's solid fill, and changes when Toast moves to glass.
+one was chosen: a success and an error tell apart at a glance. `toast.md` 3.0.0
+carries it.
 
 #### Side effects
 
@@ -221,6 +223,5 @@ and rejected: it bends only the rim.
 
 - **Modal.** It floats, but it holds forms and long copy. Glass panel, or a
   solid panel over a blurred scrim?
-- **Navigation bar.** Glass always, or only once content scrolls under it?
 - **Tooltip.** Inverse and solid today. Proposed: no change.
 - **AAA themes in Dark.** Accept AA on glass, or fall back to `glass-solid`?

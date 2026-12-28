@@ -1,10 +1,10 @@
 // Menu — docs/contracts/menu.md
 //
 // The kit's Menu (Graphite UI Kit 31131:96397), built from its private Menu
-// list item: full-width rows on Popover's surface, Body/3 labels in
-// onSurfaceVariant, hover on the elevation ladder's next rung, focus as a
-// 2px ring inside the row. The rows run edge to edge, with 4 above the first
+// list item: full-width rows on a pane of glass at the reading weight, Body/3
+// labels in on-surface, hover as a wash, focus as a 2px ring inside the row. The rows run edge to edge, with 4 above the first
 // and below the last.
+@use './glass';
 @use './overlay-motion';
 
 @include overlay-motion.defs;
@@ -22,10 +22,8 @@
   padding: var(--graphite-space-02) 0;
   display: flex;
   flex-direction: column;
-  // Popover's surface, which Menu inherits: elevation-01 and the overlay
-  // shadow, no edge (popover.md 2.0.0).
-  background: var(--graphite-elevation-01);
-  box-shadow: var(--graphite-shadow-overlay);
+  // Glass, at the reading weight a list takes (foundations/glass.md).
+  @include glass.pane($read: true);
   border-radius: var(--graphite-radius-none);
   // The shared overlay motion: in at base from the trigger's corner, out at
   // fast, and no entrance at all when opened from the keyboard.
@@ -56,7 +54,7 @@
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
-  color: var(--graphite-on-surface-variant);
+  color: var(--graphite-on-surface);
   padding-inline: var(--graphite-space-05);
   border-radius: var(--graphite-radius-none);
 }
@@ -86,19 +84,17 @@
   color: var(--graphite-on-surface);
 }
 
-// Hover is the elevation ladder's next rung, the kit's layer-hover-01, the
-// same tone-step move as Button's hover.
-.item:hover:not(:disabled) {
-  background: var(--graphite-elevation-02);
-  color: var(--graphite-on-surface);
-}
+// Hover is a wash, so the row still reads as glass. An elevation rung here
+// would paint it out.
+.item:hover:not(:disabled) { @include glass.hover; }
 
 // Focus is a 2px ring inside the row, with no fill of its own; with hover it
 // keeps the hover fill. The transparent outline is for forced colours.
 .item:focus-visible {
   outline: 2px solid transparent;
   outline-offset: -2px;
-  box-shadow: inset 0 0 0 2px var(--graphite-primary-focus);
+  // on-surface: primary-focus does not hold 3:1 on glass.
+  box-shadow: inset 0 0 0 2px var(--graphite-on-surface);
 }
 
 .item:disabled {
@@ -118,7 +114,7 @@
 
 .destructive:hover:not(:disabled) .trail { color: var(--graphite-on-danger); }
 
-// The confirmation: the chosen row flashes to the pressed rung and eases back
+// The confirmation: the chosen row flashes to twice the hover wash and eases back
 // over fast, then the menu closes. Color only, so it stays under reduced
 // motion: it is feedback, not movement.
 .picked {
@@ -131,11 +127,11 @@
 
 @keyframes pick {
   from {
-    background: var(--graphite-elevation-03);
+    background: color-mix(in srgb, var(--graphite-on-surface) 16%, transparent);
     color: var(--graphite-on-surface);
   }
   to {
-    background: var(--graphite-elevation-02);
+    background: var(--graphite-glass-hover);
     color: var(--graphite-on-surface);
   }
 }
