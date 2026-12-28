@@ -1,4 +1,6 @@
 import { Hero } from '@/components/sections/hero'
+import { SourceStrip } from '@/components/sections/source-strip'
+import { GlassStory } from '@/components/sections/glass-story'
 import { PageBands } from '@/components/page-bands'
 import { ComponentWall } from '@/components/sections/component-wall'
 import { Capabilities } from '@/components/sections/capabilities'
@@ -22,8 +24,11 @@ export default function Page() {
 
   return (
     <main id="main-content" className="page-main">
-      {/* Section order is the kit's, 01 through 07. */}
-      <Hero governed={stats.governed} />
+      {/* The glass release leads: the hero, the scales, then the glass. From
+          the component wall down the order is still the kit's. */}
+      <Hero />
+      <SourceStrip />
+      <GlassStory />
 
       <ComponentWall contracts={contracts} />
 

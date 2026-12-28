@@ -1,4 +1,5 @@
 @use './drop-panel' as drop;
+@use './ui/glass';
 
 // Site chrome — the app shell's header bar.
 //
@@ -25,6 +26,29 @@
   // outline-subtle; plain outline stays plain outline.
   border-bottom: 1px solid var(--graphite-surface-variant);
   color: var(--graphite-on-surface);
+}
+
+// Something is under the bar, so it is glass. The pane is a layer behind the
+// bar's content rather than the bar itself: a backdrop-filter on the bar would
+// become the containing block for the fixed tray and scrim inside it, and any
+// panel dropped from it would see the bar and not the page.
+.glass {
+  background: transparent;
+  border-bottom-color: transparent;
+
+  &::before {
+    @include glass.pane;
+    content: '';
+    position: absolute;
+    inset: 0 0 -1px;
+    z-index: -1;
+  }
+
+  // Text on glass is on-surface (glass.md).
+  .navLink,
+  .repo.repo,
+  .searchButton.searchButton,
+  .menuButton.menuButton { color: var(--graphite-on-surface); }
 }
 
 .inner {

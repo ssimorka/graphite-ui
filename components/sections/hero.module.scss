@@ -1,0 +1,123 @@
+@use '@carbon/styles/scss/type';
+@use '../ui/glass';
+
+// The home hero. Art edge to edge, one pane of glass over it.
+
+.hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  // Up under the fixed 64px header, so the header has something to be glass over.
+  margin-top: -4rem;
+  min-height: min(56rem, 100svh);
+  padding: calc(4rem + var(--graphite-space-07)) var(--graphite-space-05) var(--graphite-space-07);
+  overflow: hidden;
+  background: var(--graphite-surface);
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.pane {
+  @include glass.pane;
+  position: relative;
+  width: min(44rem, 100%);
+  padding: var(--graphite-space-06) var(--graphite-space-05) var(--graphite-space-07);
+
+  @media (min-width: 672px) {
+    padding: var(--graphite-space-08) var(--graphite-space-09) var(--graphite-space-09);
+  }
+}
+
+.news {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--graphite-space-03);
+  font-size: var(--graphite-text-body-3-size);
+  line-height: var(--graphite-text-body-3-line-height);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+.title {
+  @include type.type-style('fluid-heading-06', true);
+  margin: var(--graphite-space-05) 0 0;
+  color: inherit;
+}
+
+.subtitle {
+  margin: var(--graphite-space-05) 0 0;
+  max-width: 34rem;
+  font-size: var(--graphite-text-body-1-size);
+  line-height: var(--graphite-text-body-1-line-height);
+  text-wrap: pretty;
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--graphite-space-03);
+  margin-top: var(--graphite-space-06);
+}
+
+// 40 square, past the 24 minimum, with a ring for the picked one so color is
+// not the only thing that says so.
+.pick {
+  width: var(--graphite-space-08);
+  height: var(--graphite-space-08);
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--graphite-on-surface) 40%, transparent);
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    outline: 2px solid var(--graphite-on-surface);
+    outline-offset: 2px;
+  }
+}
+
+.news:focus-visible,
+.pick:focus-visible {
+  outline: 3px solid var(--graphite-on-surface);
+  outline-offset: 3px;
+}
+
+.ctas {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--graphite-space-04);
+  margin-top: var(--graphite-space-07);
+
+  a { text-decoration: none; }
+
+  @media (min-width: 672px) {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+// Text on glass is on-surface, never primary (glass.md). Doubled to outrank
+// Button's ghost rules whatever order the stylesheets load in.
+.quiet.quiet,
+.quiet.quiet:hover { color: var(--graphite-on-surface); }
+.quiet.quiet:hover { @include glass.hover; }
+
+// ------------------------------------------------------------- source strip
+.strip {
+  padding: var(--graphite-space-09) 0 var(--band-pad);
+  background: var(--graphite-surface);
+  border-bottom: 1px solid var(--graphite-surface-variant);
+
+  // It follows the hero rather than sitting in it, so its own lead-in goes.
+  :global(.hero__source-strip) { margin-top: 0; }
+}

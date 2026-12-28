@@ -140,6 +140,17 @@ export function SiteHeader() {
   const pathname = usePathname()
   const items = withCurrent(pathname)
 
+  // The bar is glass once something is under it: as soon as the page scrolls,
+  // and from the start on the home page, whose hero runs up beneath it.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const read = () => setScrolled(window.scrollY > 0)
+    read()
+    window.addEventListener('scroll', read, { passive: true })
+    return () => window.removeEventListener('scroll', read)
+  }, [])
+  const glass = scrolled || pathname === '/'
+
   // The hint names the key the reader has. Set after mount, so the server and
   // the first client render agree on ⌘K.
   const [searchKey, setSearchKey] = useState('⌘K')
@@ -166,7 +177,7 @@ export function SiteHeader() {
   }, [])
 
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${glass ? styles.glass : ''}`}>
       <a className={styles.skip} href="#main-content">
         Skip to main content
       </a>

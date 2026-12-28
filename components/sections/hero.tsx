@@ -1,161 +1,77 @@
 'use client'
 
-import { useCallback, useEffect, useRef } from 'react'
-import { Grid, Column, Tag } from '@carbon/react'
+import { GenerativeArt } from '@/components/generative-art'
 import { KitIcon } from '@/components/kit-icon'
 import { Button } from '@/components/ui/button'
-import { RampRow, Toast, useCopy } from '@/components/token-panels'
-import { useTheme, COVER_SOURCE_HEX } from '@/components/theme-provider'
-import { makeRamps } from '@/lib/color.js'
+import { useTheme } from '@/components/theme-provider'
+import styles from './hero.module.scss'
 
-// The four ramps the source strip shows. The engine emits eight; the four
-// status ramps are pinned to their status hue rather than derived from the
-// source, so they prove nothing about the input and would pad the strip to
-// twice its height. The carousel below carries the full set.
-const STRIP_RAMPS = ['accent', 'secondary', 'neutral', 'neutralVariant'] as const
+// One tap from the headline to its proof. The first is the site's own source.
+// Reds are left out: a red source sits on the danger hue, so the first theme a
+// visitor made would lose the difference between the two.
+const PICKS = [
+  { hex: '#5e44aa', name: 'Violet' },
+  { hex: '#0f62fe', name: 'Blue' },
+  { hex: '#005d5d', name: 'Teal' },
+  { hex: '#198038', name: 'Green' },
+  { hex: '#b28600', name: 'Gold' },
+  { hex: '#d12771', name: 'Pink' },
+]
 
 /**
- * `governed` is the count of contracts, read on the server (readKitStats) and
- * passed in: this is a client component and cannot read the repo, and a typed
- * number here said 22 after the 23rd contract landed.
+ * The glass release's hero: the visitor's color, as generative art, behind a
+ * pane of Graphite's own glass. Picking a color deals the art again and retints
+ * the pane, so the headline is shown rather than claimed.
+ *
+ * It runs up under the site header, which is glass here from the start.
  */
-export function Hero({ governed }: { governed: number }) {
-  const heroRef = useRef<HTMLDivElement | null>(null)
-  const pointerFrame = useRef<number | null>(null)
-  const scrollFrame = useRef<number | null>(null)
-  const { copiedKey, toast, copy } = useCopy()
-  const { sourceHex } = useTheme()
-  const ramps = makeRamps(sourceHex || COVER_SOURCE_HEX)
-
-  // Pointer-driven depth + spotlight position.
-  const handlePointerMove = useCallback((e: React.PointerEvent) => {
-    const el = heroRef.current
-    if (!el) return
-    if (pointerFrame.current) cancelAnimationFrame(pointerFrame.current)
-    const rect = el.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-    // Normalized -0.5..0.5 offset from the hero center for parallax depth.
-    const nx = x / rect.width - 0.5
-    const ny = y / rect.height - 0.5
-    pointerFrame.current = requestAnimationFrame(() => {
-      el.style.setProperty('--mx', `${x}px`)
-      el.style.setProperty('--my', `${y}px`)
-      el.style.setProperty('--px', nx.toFixed(4))
-      el.style.setProperty('--py', ny.toFixed(4))
-    })
-  }, [])
-
-  // Scroll-driven parallax: layers translate at different rates.
-  useEffect(() => {
-    const el = heroRef.current
-    if (!el) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    const onScroll = () => {
-      if (scrollFrame.current) cancelAnimationFrame(scrollFrame.current)
-      scrollFrame.current = requestAnimationFrame(() => {
-        const rect = el.getBoundingClientRect()
-        // Progress: 0 when hero top hits viewport top, grows as we scroll past.
-        const progress = Math.max(0, -rect.top)
-        el.style.setProperty('--sy', `${progress}`)
-      })
-    }
-
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      if (scrollFrame.current) cancelAnimationFrame(scrollFrame.current)
-    }
-  }, [])
-
+export function Hero() {
+  const { sourceHex, setSourceHex } = useTheme()
   return (
-    <section
-      className="hero"
-      ref={heroRef}
-      onPointerMove={handlePointerMove}
-      aria-labelledby="hero-title"
-    >
-      <div className="hero__spotlight" aria-hidden="true" />
-      <div className="hero__grid-lines" aria-hidden="true" />
-
-      <Grid className="hero__content">
-        <Column sm={4} md={8} lg={{ span: 10, offset: 3 }}>
-          <div className="hero__center">
-            <Tag type="purple" size="md" className="hero__eyebrow">
-              <KitIcon name="gem" size={16} className="hero__eyebrow-icon" /> {governed} React
-              components
-            </Tag>
-            <h1 className="hero__title" id="hero-title">
-              One color.{' '}
-              <br className="hero__title-break" />
-              A whole theme.
-            </h1>
-            <p className="hero__subtitle">
-              Pick a color. Graphite builds the scales, roles and both themes,
-              checking contrast as it goes.
-            </p>
-            <div className="hero__ctas">
-              <Button variant="outlined" size="lg" asChild>
-                <a href="/gallery">
-                  Browse components
-                  <KitIcon name="layout-fluid" />
-                </a>
-              </Button>
-              <Button variant="primary" size="lg" asChild>
-                <a href="/docs#use-today">
-                  Get started
-                  <KitIcon name="arrow-right" />
-                </a>
-              </Button>
-            </div>
-          </div>
-        </Column>
-      </Grid>
-
-      {/* The source strip is the hero's product shot: the four source-derived
-          ramps, always visible rather than behind a switcher, so the claim in
-          the subtitle is answered on the same screen that makes it. */}
-      <Grid>
-        {/* Full content width, not a 12-of-16 span: the kit centres a 1000px
-            strip inside the 1120px column, and a span narrowed it to about
-            928 — which pulled the ten stops down from the kit's 88px to 79.
-            The strip max-width does the centring instead. */}
-        <Column sm={4} md={8} lg={16}>
-          <div className="hero__source-strip">
-            <div className="ramp-stack">
-              {STRIP_RAMPS.map((name) => (
-                <RampRow
-                  key={name}
-                  name={name}
-                  ramp={ramps[name]}
-                  copiedKey={copiedKey}
-                  onCopy={copy}
-                />
-              ))}
-            </div>
-            {/* The strip's footer, as on the header panels: the hint, then
-                the filled action in the corner, which takes the visitor from
-                looking at their ramps to building with them. */}
-            <div className="hero__strip-footer">
-              <p className="ramp-stack__hint">
-                Four of the eight ramps; the status ramps are danger, warning,
-                success and info. Select a swatch to copy its hex. The outlined
-                stop is your source color.
-              </p>
-              <Button asChild variant="primary" size="lg" className="hero__strip-cta">
-                <a href="/create">
-                  Create a theme
-                  <KitIcon name="arrow-small-right" />
-                </a>
-              </Button>
-            </div>
-          </div>
-        </Column>
-      </Grid>
-
-      <Toast message={toast} />
+    <section className={styles.hero} aria-labelledby="hero-title">
+      <div className={styles.art} aria-hidden="true">
+        <GenerativeArt />
+      </div>
+      <div className={styles.pane}>
+        <a className={styles.news} href="/docs/foundations/glass">
+          <KitIcon name="gem" size={16} />
+          New: glass, made from your color
+          <KitIcon name="arrow-small-right" size={16} />
+        </a>
+        <h1 className={styles.title} id="hero-title">
+          One color. <br />A whole theme.
+        </h1>
+        <p className={styles.subtitle}>
+          Pick a color. Graphite builds the scales, roles and both themes, checking contrast as it goes.
+        </p>
+        <div className={styles.picks} role="group" aria-label="Pick a color">
+          {PICKS.map((p) => (
+            <button
+              key={p.hex}
+              type="button"
+              className={styles.pick}
+              style={{ background: p.hex }}
+              aria-label={p.name}
+              aria-pressed={sourceHex.toLowerCase() === p.hex}
+              onClick={() => setSourceHex(p.hex)}
+            />
+          ))}
+        </div>
+        <div className={styles.ctas}>
+          <Button variant="primary" size="lg" asChild>
+            <a href="/docs#use-today">
+              Get started
+              <KitIcon name="arrow-right" />
+            </a>
+          </Button>
+          <Button variant="ghost" size="lg" asChild>
+            <a href="/gallery" className={styles.quiet}>
+              Browse components
+              <KitIcon name="layout-fluid" />
+            </a>
+          </Button>
+        </div>
+      </div>
     </section>
   )
 }
