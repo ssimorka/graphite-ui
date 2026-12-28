@@ -26,6 +26,18 @@
   // outline-subtle; plain outline stays plain outline.
   border-bottom: 1px solid var(--graphite-surface-variant);
   color: var(--graphite-on-surface);
+  transition: height var(--graphite-motion-duration-base) var(--graphite-motion-easing-out);
+
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+
+// Scrolling down: 48, the height of its own tallest controls.
+.small {
+  height: 3rem;
+
+  .search { width: 2.5rem; }
+  .searchPlaceholder,
+  .searchKey { opacity: 0; }
 }
 
 // Something is under the bar, so it is glass. The pane is a layer behind the
@@ -215,8 +227,14 @@
   font: inherit;
   color: inherit;
   cursor: pointer;
-  transition: border-color var(--graphite-motion-duration-fast)
-    var(--graphite-motion-easing-out);
+  overflow: hidden;
+  transition:
+    border-color var(--graphite-motion-duration-fast) var(--graphite-motion-easing-out),
+    width var(--graphite-motion-duration-base) var(--graphite-motion-easing-out);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: border-color var(--graphite-motion-duration-fast) var(--graphite-motion-easing-out);
+  }
 }
 
 .search:hover {

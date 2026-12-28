@@ -143,8 +143,22 @@ export function SiteHeader() {
   // The bar is glass once something is under it: as soon as the page scrolls,
   // and from the start on the home page, whose hero runs up beneath it.
   const [scrolled, setScrolled] = useState(false)
+  // Glass gives way to the page (glass.md): the bar shrinks on the way down.
+  const [small, setSmall] = useState(false)
+  const header = useRef<HTMLElement>(null)
   useEffect(() => {
-    const read = () => setScrolled(window.scrollY > 0)
+    let last = window.scrollY
+    const read = () => {
+      const y = window.scrollY
+      setScrolled(y > 0)
+      // Past the first screenful of header, down steps it back and up brings it
+      // back. 6 of slack, so a resting trackpad does not flicker it. A bar that
+      // is open or focused stays full: its panels hang from it.
+      if (Math.abs(y - last) < 6) return
+      const busy = header.current?.matches(':focus-within, :hover, :has([aria-expanded="true"])')
+      setSmall(y > last && y > 128 && !busy)
+      last = y
+    }
     read()
     window.addEventListener('scroll', read, { passive: true })
     return () => window.removeEventListener('scroll', read)
@@ -177,7 +191,12 @@ export function SiteHeader() {
   }, [])
 
   return (
-    <header className={`${styles.header} ${glass ? styles.glass : ''}`}>
+    <header
+      ref={header}
+      className={`${styles.header} ${glass ? styles.glass : ''} ${small ? styles.small : ''}`}
+      onPointerEnter={() => setSmall(false)}
+      onFocus={() => setSmall(false)}
+    >
       <a className={styles.skip} href="#main-content">
         Skip to main content
       </a>

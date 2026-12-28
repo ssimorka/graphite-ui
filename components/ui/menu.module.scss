@@ -5,9 +5,27 @@
 // labels in on-surface, hover as a wash, focus as a 2px ring inside the row. The rows run edge to edge, with 4 above the first
 // and below the last.
 @use './glass';
-@use './overlay-motion';
 
-@include overlay-motion.defs;
+// The menu opens out of its trigger: the glass runs down from the trigger's
+// edge rather than appearing under it. --from is how much is hidden at the
+// start, and rides --graphite-motion-travel, so reduced motion only fades.
+// 16 past the edge leaves the pane's shadow outside the clip.
+@keyframes menu-open {
+  from {
+    opacity: 0;
+    clip-path: inset(var(--from-top, -16px) -16px var(--from-bottom, -16px));
+  }
+  30% { opacity: 1; }
+  to { clip-path: inset(-16px); }
+}
+
+@keyframes menu-close {
+  from { clip-path: inset(-16px); }
+  to {
+    opacity: 0;
+    clip-path: inset(var(--from-top, -16px) -16px var(--from-bottom, -16px));
+  }
+}
 
 .wrap {
   position: relative;
@@ -25,20 +43,58 @@
   // Glass, at the reading weight a list takes (foundations/glass.md).
   @include glass.pane($read: true);
   border-radius: var(--graphite-radius-none);
-  // The shared overlay motion: in at base from the trigger's corner, out at
-  // fast, and no entrance at all when opened from the keyboard.
-  @include overlay-motion.motion(var(--ox, 0) var(--oy, 0), var(--graphite-motion-duration-base));
+  // In at base, out at fast, and no entrance when opened from the keyboard.
+  --hidden: calc((100% - var(--joint, 0px)) * var(--graphite-motion-travel));
+  animation: menu-open var(--graphite-motion-duration-base) var(--graphite-motion-easing-out) both;
+
+  &[data-instant] { animation: none; }
+
+  &[data-state='closed'] {
+    animation: menu-close var(--graphite-motion-duration-fast) var(--graphite-motion-easing-out) both;
+    pointer-events: none;
+  }
 }
 
-// The origin is the trigger's corner the menu hangs from.
-.bottom { top: 100%; left: 0; margin-top: var(--graphite-space-02); --oy: 0; }
-.top { bottom: 100%; left: 0; margin-bottom: var(--graphite-space-02); --oy: 100%; }
+.bottom { top: 100%; left: 0; margin-top: var(--graphite-space-02); --from-bottom: var(--hidden); }
+.top { bottom: 100%; left: 0; margin-bottom: var(--graphite-space-02); --from-top: var(--hidden); }
 
 // Lined up with the trigger's end rather than its start.
-.end { left: auto; right: 0; --ox: 100%; }
+.end { left: auto; right: 0; }
 
 // On its trigger with no gap, as the kit's Menu buttons draw it.
 .flush { margin-block: 0; }
+
+// One piece of glass with its trigger. The pane starts behind the trigger and
+// runs on past it, and the trigger gives up its own fill while the menu is
+// there, so opening reads as the button itself stretching.
+.joined {
+  > :first-child {
+    position: relative;
+    z-index: 21;
+  }
+
+  &:has(> .menu) > :first-child,
+  &:has(> .menu) > :first-child:hover {
+    background: transparent;
+    color: var(--graphite-on-surface);
+  }
+
+  > .menu {
+    min-width: 100%;
+    margin-block: 0;
+    animation-duration: var(--graphite-motion-duration-slow);
+  }
+
+  > .menu[data-state='closed'] { animation-duration: var(--graphite-motion-duration-fast); }
+
+  > .bottom { top: 0; padding-top: calc(var(--joint) + var(--graphite-space-02)); }
+  > .top { bottom: 0; padding-bottom: calc(var(--joint) + var(--graphite-space-02)); }
+
+  // Button's heights at the same sizes.
+  > .lg { --joint: var(--graphite-space-09); }
+  > .md { --joint: var(--graphite-space-08); }
+  > :is(.sm, .xs) { --joint: var(--graphite-space-07); }
+}
 
 .item {
   appearance: none;

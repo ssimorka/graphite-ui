@@ -1,6 +1,6 @@
 ---
 foundation: Glass
-version: 1.0.0
+version: 1.1.0
 status: built; Menu, Toast, Dropdown and Select are on it, the rest to follow  # see "Where this stands"
 source: simorkadesigns.com, components/site/_float.scss and app/layout.tsx in ssimorka/simorka-design, read 2026-12-27
 declared_in: glassFor in lib/color.js, components/ui/_glass.scss (the recipe) and components/ui/glass-filter.tsx (the ripple)
@@ -73,6 +73,8 @@ rules:
   - Each surface names glass or solid in its own component contract.
   - Under `prefers-reduced-transparency` or `prefers-contrast` more, or with no backdrop-filter support, glass becomes `glass-solid` with no filter. Under more contrast it also takes a 1px `outline` edge.
   - Under `forced-colors` it is Canvas with CanvasText and a 1px border.
+  - Glass comes from what was touched. A menu opens out of its trigger, not beside it.
+  - Glass gives way to the page. A glass bar that stays on screen shrinks as the reader scrolls down, and is back in full on scrolling up, on pointer or on focus.
 prohibitions:
   - Never put blur after the bend in the filter. The page shows through sharp along the edges.
   - Never use `primary`, `focus` or a status color for text on glass, tinted or not.
@@ -195,6 +197,12 @@ carries it.
 
 The moving sun and the two seed bubbles. They belong to simorkadesigns.com, and
 the site can layer them over this.
+
+One exception, on graphite-ui.com's home hero only (2026-12-28): its highlight
+follows the pointer. It replaces the fixed one rather than adding to it, and it
+stays in the top 40% of the pane, clear of the glow, so the contrast sweep still
+holds. A second, brighter light runs along a 3px bevel at the edge, where there is no text.
+It stands still under reduced motion and on touch.
 
 #### What the kit can and cannot show
 

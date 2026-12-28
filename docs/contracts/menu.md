@@ -1,6 +1,6 @@
 ---
 component: Menu
-version: 3.0.0
+version: 3.1.0
 wave: 5
 slots:
   - name: Trigger
@@ -23,6 +23,9 @@ props:
   - name: flush
     values: boolean
     notes: Sits the menu on its trigger with no gap, as the kit's Menu buttons draw it. Otherwise it stands 4 off.
+  - name: joined
+    values: boolean
+    notes: Makes the trigger and the menu one piece of glass. The pane starts behind the trigger and opens past it, and the trigger, a Button of the same size, loses its own fill while the menu is open. Off by default.
   - name: size
     values: [lg, md, sm, xs]
     notes: The kit's Size, rows of 50, 42, 34 and 26 (Carbon's padding around Body/3, two over Carbon's rows, recorded as drawn). Medium by default, as the other form controls are.
@@ -50,13 +53,13 @@ tokens:
   - name: radius
     usage: Panel corner, and the corner on each item.
   - name: motion
-    usage: "The shared overlay motion: in from the trigger's corner, instant from the keyboard, the chosen row's flash, and a fast exit."
+    usage: "The shared overlay motion: opening out of the trigger's edge, instant from the keyboard, the chosen row's flash, and a fast exit."
 motion:
   - trigger: Opened by a pointer
-    property: Opacity, and scale from 0.96, from the trigger's corner
+    property: The glass runs out from the trigger's edge, with a short fade
     duration: duration-base
     easing: easing-out
-    reduced: A fade; the scale rides --graphite-motion-travel.
+    reduced: A fade; the run rides --graphite-motion-travel.
   - trigger: Opened from the keyboard
     property: "None: it appears at once"
     duration: duration-instant
@@ -68,8 +71,13 @@ motion:
     easing: easing-out
     reduced: "Unchanged: the flash is confirmation, and color only."
   - trigger: It closes
-    property: Opacity, and scale to 0.96
+    property: The glass runs back to the trigger's edge, and fades
     duration: duration-fast
+    easing: easing-out
+    reduced: A fade.
+  - trigger: A joined menu opens
+    property: As above, at the slower step, because the trigger is part of what moves
+    duration: duration-slow
     easing: easing-out
     reduced: A fade.
 composition_rules:
@@ -96,3 +104,4 @@ prohibitions:
 - **Prohibitions:** No destructive action (delete, remove) styled identically to a neutral action — destructive items need the status-role treatment once Wave 0 ships; until then, they get explicit confirmation via Modal rather than a one-click destructive menu item.
 - **Motion** (2026-10-24, 2.2.0). Opens from the trigger's corner at base, instantly from the keyboard; a chosen row flashes over fast before the menu closes, and the menu leaves at fast.
 - **Glass** (2026-12-28, 3.0.0, a major: the surface changed). The panel was `elevation-01` with an `elevation-02` hover and `on-surface-variant` labels. The variant does not hold 4.5:1 on dark glass, so labels are `on-surface` throughout. Code leads for glass; the kit's Menu follows.
+- **Opening** (2026-12-28, 3.1.0). A menu opens out of its trigger: the glass runs from the trigger's edge instead of growing in from its corner. `joined` goes further and makes the two one pane. It no longer uses the shared overlay entrance; the timing, the exit hold and the keyboard rule are unchanged.

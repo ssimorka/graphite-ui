@@ -1,16 +1,17 @@
 @use '@carbon/styles/scss/type';
 @use '../ui/glass';
 
-// The home hero. Art edge to edge, and Graphite's own interface on glass over it.
+// The home hero. Art edge to edge, and one pane of glass inset from it by the
+// same frame on every side: 24, the spacing step nearest the 25 asked for.
 
 .hero {
+  --frame: var(--graphite-space-06);
   position: relative;
-  display: grid;
-  align-items: center;
+  display: flex;
   // Up under the fixed 64px header, so the header has something to be glass over.
   margin-top: -4rem;
-  min-height: min(56rem, 100svh);
-  padding: calc(4rem + var(--graphite-space-07)) var(--graphite-space-05) var(--graphite-space-07);
+  min-height: 100svh;
+  padding: calc(4rem + var(--frame)) var(--frame) var(--frame);
   background: var(--graphite-surface);
 }
 
@@ -26,28 +27,87 @@
   }
 }
 
-.inner {
+.pane {
   position: relative;
+  isolation: isolate;
+  // The component cards' corner (_drop-panel.scss), in the section below.
+  border-radius: var(--graphite-radius-8);
+  flex: 1;
   display: grid;
-  gap: var(--graphite-space-06);
-  width: 100%;
-  max-width: 72rem;
-  margin-inline: auto;
+  gap: var(--graphite-space-08);
+  padding: var(--graphite-space-06) var(--graphite-space-05);
+  color: var(--graphite-on-surface);
+  // White in Dark. In Light the rim is white already, so the source color.
+  --rim-light: var(--graphite-on-surface);
+  :global([data-theme='light']) & { --rim-light: var(--graphite-primary); }
+
+  // The glass is a layer behind the content, not the pane itself. A menu inside
+  // an element with a backdrop-filter would see only that element.
+  &::before {
+    @include glass.pane;
+    // Its highlight is .light, which moves.
+    --graphite-glass-spec: transparent;
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+  }
+
+  // The light catching the edge, nearest the pointer: a bevel 3px deep. The mask
+  // leaves only that, so it never sits under a word.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 3px;
+    border-radius: inherit;
+    background: radial-gradient(36rem at var(--light-x, 50%) var(--light-y, 0), var(--rim-light), transparent);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: var(--light-on, 0);
+    pointer-events: none;
+  }
+
+  @media (min-width: 672px) { padding: var(--graphite-space-08); }
 
   @media (min-width: 1056px) {
-    grid-template-columns: minmax(0, 40rem) 20rem;
-    justify-content: space-between;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    padding: var(--graphite-space-09);
   }
 }
 
-.pane {
-  @include glass.pane;
-  padding: var(--graphite-space-06) var(--graphite-space-05) var(--graphite-space-07);
+.light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
 
-  @media (min-width: 672px) {
-    padding: var(--graphite-space-08) var(--graphite-space-09) var(--graphite-space-09);
+  // The recipe's highlight, an 85% by 75% ellipse centred 5% down, drawn as a
+  // box so it can be moved without repainting the glass.
+  &::before {
+    content: '';
+    position: absolute;
+    left: -35%;
+    top: -70%;
+    width: 170%;
+    height: 150%;
+    background: radial-gradient(closest-side, var(--graphite-glass-spec), transparent 70%);
+    transform: translate(var(--shift-x, 0), var(--shift-y, 0));
   }
+}
+
+// Glass off: no light on it either.
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .light,
+  .pane::after { display: none; }
+}
+
+.lead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .news {
@@ -62,10 +122,24 @@
   &:hover { text-decoration: underline; }
 }
 
+// The release line holds the top of the pane and the headline its foot, where
+// the glass is thickest.
 .title {
   @include type.type-style('fluid-heading-06', true);
-  margin: var(--graphite-space-05) 0 0;
+  margin: var(--graphite-space-07) 0 0;
+  font-weight: var(--graphite-text-weight-semibold);
   color: inherit;
+
+  // Display from md up. On a phone it would break the second line in two.
+  @media (min-width: 672px) {
+    @include type.type-style('fluid-display-01', true);
+    font-weight: var(--graphite-text-weight-semibold);
+  }
+
+  @media (min-width: 1056px) {
+    margin-top: auto;
+    padding-top: var(--graphite-space-07);
+  }
 }
 
 .subtitle {
@@ -76,18 +150,46 @@
   text-wrap: pretty;
 }
 
-.picks {
+.ctas {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--graphite-space-03);
-  margin-top: var(--graphite-space-06);
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--graphite-space-04);
+  margin-top: var(--graphite-space-07);
+
+  a { text-decoration: none; }
+
+  @media (min-width: 672px) {
+    flex-direction: row;
+    align-items: center;
+  }
 }
 
-// 40 square, past the 24 minimum, with a ring for the picked one so color is
-// not the only thing that says so.
+// Text on glass is on-surface, never primary (glass.md). Doubled to outrank
+// Button's ghost rules whatever order the stylesheets load in.
+.quiet.quiet,
+.quiet.quiet:hover { color: var(--graphite-on-surface); }
+.quiet.quiet:hover { @include glass.hover; }
+
+// ---------------------------------------------------------------- controls
+// One column, one width: the picks, the scales they make, and the theme menu.
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphite-space-05);
+
+  @media (min-width: 1056px) { align-self: end; }
+}
+
+.picks {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--graphite-space-03);
+}
+
+// A ring for the picked one, so color is not the only thing that says so.
 .pick {
-  width: var(--graphite-space-08);
-  height: var(--graphite-space-08);
+  height: var(--graphite-space-09);
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--graphite-on-surface) 40%, transparent);
   cursor: pointer;
@@ -107,14 +209,11 @@
 .scales {
   display: grid;
   gap: 2px;
-  // As wide as the six picks above it: six at 40, five gaps of 8.
-  max-width: 17.5rem;
-  margin-top: var(--graphite-space-05);
 }
 
 .scale {
   display: flex;
-  height: var(--graphite-space-03);
+  height: var(--graphite-space-04);
 
   span {
     flex: 1;
@@ -122,42 +221,10 @@
   }
 }
 
-.ctas {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--graphite-space-04);
-  margin-top: var(--graphite-space-07);
-
-  a { text-decoration: none; }
-
-  @media (min-width: 672px) {
-    flex-direction: row;
-    align-items: center;
-  }
-}
-
-// Text on glass is on-surface, never primary (glass.md). Doubled to outrank
-// Button's ghost rules whatever order the stylesheets load in.
-.quiet.quiet,
-.quiet.quiet:hover { color: var(--graphite-on-surface); }
-.quiet.quiet:hover { @include glass.hover; }
-
-// ------------------------------------------------------------------- stage
-// Where the interface floats: the menu, and the toast that answers it. Beside
-// the headline the open menu's height is always held, so nothing moves as it
-// comes and goes. On a phone it is held only while the menu is open.
-.stage {
-  display: flex;
-  flex-direction: column;
-  gap: var(--graphite-space-06);
-  width: 100%;
-}
-
+// Beside the headline the open menu's height is always held, so nothing moves
+// as it comes and goes. On a phone it is held only while the menu is open.
 .menu {
   position: relative;
-  // Over the toast, on a phone where the menu can reach it.
-  z-index: 1;
 
   > span { width: 100%; }
   [role='menu'] { right: 0; }
@@ -168,8 +235,8 @@
   @media (min-width: 1056px) { min-height: 17rem; }
 }
 
-// The trigger sits straight on the art, so it is solid: glass inside a pane of
-// glass could not see the page, and the menu that hangs from it is the glass.
+// Solid, as every control on glass is, until it opens: then it is the top of
+// the menu's own pane.
 .trigger.trigger {
   width: 100%;
   background: var(--graphite-surface);
@@ -186,20 +253,4 @@
   }
 
   &[aria-expanded='true'] svg { rotate: 180deg; }
-}
-
-.toast {
-  min-height: 5.5rem;
-
-  > * {
-    width: 100%;
-    animation: arrive var(--graphite-motion-duration-base) var(--graphite-motion-easing-out) both;
-  }
-}
-
-@keyframes arrive {
-  from {
-    opacity: 0;
-    translate: 0 calc(var(--graphite-space-05) * var(--graphite-motion-travel));
-  }
 }
