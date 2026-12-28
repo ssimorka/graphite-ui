@@ -34,7 +34,7 @@ const ART: ArtSettings = { intensity: 67, mix: 'balanced', grid: 'large' }
 const OPEN_AFTER = 900
 
 /**
- * The home hero: one pane of glass nearly the size of the screen, over art drawn
+ * The home hero: one pane of glass nearly the width of the screen, over art drawn
  * from the visitor's color, with the art left showing all the way round it. The
  * headline and the controls that prove it share the pane. The menu is the
  * governed Menu, and changes this site's theme.

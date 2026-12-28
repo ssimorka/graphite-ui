@@ -10,7 +10,6 @@
   display: flex;
   // Up under the fixed 64px header, so the header has something to be glass over.
   margin-top: -4rem;
-  min-height: 100svh;
   padding: calc(4rem + var(--frame)) var(--frame) var(--frame);
   background: var(--graphite-surface);
 }
@@ -72,6 +71,8 @@
 
   @media (min-width: 1056px) {
     grid-template-columns: minmax(0, 1fr) 20rem;
+    // Short of the fold, so the next section shows under it.
+    min-height: 32.5rem;
     padding: var(--graphite-space-09);
   }
 }
