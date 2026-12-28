@@ -50,7 +50,11 @@ export function buildTailwindBridge({
   // border-outline-subtle), the focus ring and the scrim.
   section(
     'Colors: roles, states, ladders, focus and scrim',
-    generated.map((n) => `  --color-${n.replace('--graphite-', '')}: var(${n});`),
+    // Glass is a recipe (gradients, inset lights and a filter), not a set of
+    // colors to apply one at a time, so only its hover wash is a utility.
+    generated
+      .filter((n) => !n.startsWith('--graphite-glass-') || n === '--graphite-glass-hover')
+      .map((n) => `  --color-${n.replace('--graphite-', '')}: var(${n});`),
   )
 
   // Spacing keeps Graphite's step names behind a `space-` prefix: p-space-05

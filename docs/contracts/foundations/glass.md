@@ -1,11 +1,11 @@
 ---
 foundation: Glass
 version: 1.0.0
-status: specified  # nothing implements it yet, see "Where this stands"
+status: foundation built, components to follow  # see "Where this stands"
 source: simorkadesigns.com, components/site/_float.scss and app/layout.tsx in ssimorka/simorka-design, read 2026-12-27
-declared_in: not yet. Colors will come from buildGraphiteVars in lib/color.js, the recipe from components/ui/_glass.scss
-checked_by: not yet, see "Checks to build"
-tokens_planned:
+declared_in: glassFor in lib/color.js, components/ui/_glass.scss (the recipe) and components/ui/glass-filter.tsx (the ripple)
+checked_by: scripts/color.test.mjs, scripts/glass-check.mjs, scripts/drift-check.mjs
+tokens:
   - name: --graphite-glass-tint-top | -tint-foot
     light: neutral 100 at 44%, neutralVariant 95 at 55%
     dark: surface at 60%, surface at 68%
@@ -38,12 +38,21 @@ tokens_planned:
     light: neutral 10 at 10%
     dark: neutral 0 at 30%
     usage: The inner shadow that gives the foot its weight.
+  - name: --graphite-glass-hover
+    value: on-surface at 8%
+    usage: Hover on a row of glass.
+  - name: --graphite-glass-read
+    value: surface at 8%
+    usage: The reading weight, for glass that carries a list.
+  - name: --graphite-glass-status-success | -status-warning | -status-danger | -status-info
+    value: the status container at 45%
+    usage: The status tint, over the pane.
   - name: --graphite-glass-solid
     value: elevation-02 at 55% over elevation-01
     usage: The fallback when glass is off.
   - name: --graphite-glass-filter
     light: blur(14px) contrast(0.42) brightness(1.52) saturate(1.3)
-    dark: blur(12px) brightness(2) brightness(0.4) saturate(1.2)
+    dark: blur(12px) brightness(0.4) saturate(1.2)
     usage: What happens to the page behind. Fixed per theme, never from the source color.
   - name: --graphite-glass-filter-bend
     light: blur(8px) url(#graphite-glass) contrast(0.42) brightness(1.52) saturate(1.3)
@@ -82,12 +91,14 @@ brings it into Graphite.
 
 #### Where this stands
 
-This is the specification. No token, component or kit style implements it yet,
-and no component contract changes here. The kit has no glass, so for the
-material itself this contract is authoritative (rule 8 in the parent README).
-The kit does have an opinion on overlays: `elevation-01`, a shadow and no edge.
-So an overlay takes glass only after the kit's set does, and then through its
-own contract, starting with `overlay.md`.
+Code leads this one. The effect lives in the browser: Figma cannot draw the
+ripple, and it only approximates what happens to the page behind. So for the
+material this contract and the code are authoritative, and the kit follows with
+its `Graphite Glass` collection and `Glass/*` styles (decided 2026-12-28).
+
+The foundation is built: the tokens, the recipe, the ripple, the checks and the
+Glass docs page. No component uses it yet. Each one moves through its own
+contract, starting with `overlay.md`, and the kit's set moves with it.
 
 #### How it is built, back to front
 
@@ -130,13 +141,14 @@ mid-grey and its text fades. Three fixes were tried on the live drawer:
   above half brightness, the second sets how bright that can get. Shapes and
   color stay, and white behaves like mid-grey. This is the one specified.
 
-The cap needs the browser to clip between the two steps. Chromium does. **Safari
-and Firefox are not yet checked,** and dark glass must not ship to them until
-they are. One that does not clip takes `glass-solid`.
+The cap needs the browser to clip between the two steps. Chromium does, and only
+Chromium gets it, in `glass-filter-bend`. The plain filter dims with
+`brightness(0.4)` alone. White lands in the same place, so the contrast is the
+same, and nothing depends on clipping. Midtones come out a little darker.
 
 #### Contrast
 
-Modeled on 2026-12-27 with the engine: 292 source colors, both themes, over
+Swept by `color:test` in CI: 288 source colors, both themes, over
 white, black, red, green, blue, yellow and the theme's primary, at the middle,
 the highlight's peak and the foot. The figure is the worst case.
 
@@ -184,22 +196,26 @@ the site can layer them over this.
 
 #### What the kit can and cannot show
 
-Figma can carry the tint, wash, glow, rim, edge, lip, foot and a background
-blur. It can carry the dark cap too: a 40% grey fill set to Darken, first in
-the stack. In Light, a 44% grey fill set to Lighten stands in for the contrast
-and brightness lift. Both were tried on real components on 2026-12-28.
+Figma carries the tint, wash, glow, rim, edge, lip, foot, blur and status tints.
+One paint style and one effect style, both `Glass/Pane`, switch between Light
+and Dark with the variables. In place of the filter's brightness and contrast it
+uses `glass/veil`, a plain fill: white at 36% in Light, black at 60% in Dark. A
+Darken fill is closer to the cap, but Figma drops blend modes from a style whose
+fill is bound to a variable.
 
-It cannot carry the bend. There the kit has no opinion and the code keeps its
-own (rule 7's tie-break). Figma's native Glass effect was tried on 2026-12-06
+It cannot carry the bend. Figma's native Glass effect was tried on 2026-12-06
 and rejected: it bends only the rim.
 
-#### Checks to build
+#### Checks
 
-- `token-drift`: the kit's glass variables against the engine.
-- `color:test`: the sweep above, failing under 4.5:1 on allowed text.
-- `drift-check`: only a contract that names glass may read `--graphite-glass-*`.
-- A new check: `backdrop-filter` appears only in `_glass.scss`. One use exists
-  today, a 6px blur in `app/globals.scss`, and has to move or be excused.
+- `color:test` sweeps the engine's own values and fails under 4.5:1 on any text
+  allowed above, and under 3:1 on a status icon.
+- `glass-check` fails on a `backdrop-filter` outside `_glass.scss`. An exception
+  carries `glass-allow: <reason>` in the comment above it.
+- `drift-check` fails if a component reads `--graphite-glass-*` and its contract
+  does not declare `glass`.
+- Still to build: `token-drift` against the kit's `Graphite Glass` collection.
+  It needs the snapshot taken again first.
 
 #### Open
 

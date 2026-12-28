@@ -146,6 +146,10 @@ async function readTokenModel() {
   for (const name of Object.keys(mod.LADDERS.light)) {
     bind(name.startsWith('outline-') ? 'outline' : 'elevation', `--graphite-${name}`)
   }
+  // Glass is one material: a contract that says `glass` gets the whole recipe,
+  // and a component that reads any of it without saying so fails.
+  for (const name of Object.keys(mod.glassFor(theme.tokens, ramps, 'light')))
+    bind('glass', `--graphite-glass-${name}`)
   const statics = readStaticVars()
   for (const v of statics.spacing) bind('spacing', v)
   for (const v of statics.radius) bind('radius', v)

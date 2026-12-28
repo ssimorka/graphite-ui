@@ -191,7 +191,9 @@ function useStamped() {
 export function StampedSummary() {
   const stamped = useStamped()
   const { lightBundle, darkBundle, ramps } = useTheme()
-  const graphite = stamped.filter(([n]) => n.startsWith('--graphite-')).map(([n]) => n)
+  const all = stamped.filter(([n]) => n.startsWith('--graphite-')).map(([n]) => n)
+  // Glass is a recipe rather than a list of colors, so it has its own page.
+  const graphite = all.filter((n) => !n.startsWith('--graphite-glass-'))
   const listed = useMemo(() => {
     if (!lightBundle || !darkBundle || !ramps) return []
     return [
@@ -205,7 +207,9 @@ export function StampedSummary() {
   return (
     <p className={styles.note}>
       ThemeProvider has stamped <strong>{graphite.length}</strong>{' '}
-      <code>--graphite-*</code> variables on this page&rsquo;s root.{' '}
+      <code>--graphite-*</code> variables on this page&rsquo;s root, and{' '}
+      <strong>{all.length - graphite.length}</strong> more for{' '}
+      <a href="/docs/foundations/glass">Glass</a>.{' '}
       {missing.length || extra.length
         ? `This page lists ${listed.length}; they differ by ${[...missing, ...extra].join(', ')}.`
         : `The ${listed.length} listed on this page are exactly that set, read back from the element rather than counted by hand.`}

@@ -1,0 +1,319 @@
+@use '../../../../components/ui/glass';
+
+// The Glass page. Page frame as the other foundations pages draw it. Every
+// pane here is the shared recipe, never a copy of it.
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphite-space-09);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphite-space-06);
+  scroll-margin-top: 5rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphite-space-04);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--graphite-text-heading-4-size);
+  line-height: var(--graphite-text-heading-4-line-height);
+  font-weight: 700;
+  color: var(--graphite-on-surface);
+}
+
+.lede,
+.note {
+  margin: 0;
+  max-width: 44rem;
+  color: var(--graphite-on-surface-variant);
+}
+
+.lede {
+  font-size: var(--graphite-text-body-1-size);
+  line-height: var(--graphite-text-body-1-line-height);
+}
+
+.note {
+  font-size: var(--graphite-text-body-2-size);
+  line-height: var(--graphite-text-body-2-line-height);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--graphite-space-03);
+}
+
+.small {
+  margin: 0;
+  font-size: var(--graphite-text-body-3-size);
+  line-height: var(--graphite-text-body-3-line-height);
+  color: var(--graphite-on-surface-variant);
+}
+
+.lede code,
+.note code,
+.small code,
+.sideList code {
+  font-family: var(--graphite-font-mono), monospace;
+  font-size: 0.9em;
+  color: var(--graphite-on-surface);
+}
+
+// -------------------------------------------------------------------- stage
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphite-space-05);
+}
+
+.stage {
+  position: relative;
+  height: 28rem;
+  overflow: hidden;
+  border: 1px solid var(--graphite-outline-subtle);
+}
+
+.short { height: 17rem; }
+
+.behind {
+  position: absolute;
+  inset: 0;
+}
+
+.white { background: #fff; }
+.black { background: #000; }
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.text { background: var(--graphite-surface); }
+
+.copy {
+  padding: var(--graphite-space-06);
+  color: var(--graphite-on-surface);
+  font-size: var(--graphite-text-body-2-size);
+  line-height: var(--graphite-text-body-2-line-height);
+
+  p { margin: 0 0 var(--graphite-space-05); }
+}
+
+.copy .copyTitle {
+  font-size: var(--graphite-text-heading-5-size);
+  line-height: var(--graphite-text-heading-5-line-height);
+  font-weight: 700;
+}
+
+// --------------------------------------------------------------------- pane
+.pane {
+  @include glass.pane;
+  position: absolute;
+  width: min(20rem, calc(100% - 2 * var(--graphite-space-05)));
+  padding: var(--graphite-space-06) var(--graphite-space-06) var(--graphite-space-07);
+}
+
+.centered,
+.movable {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+.movable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+
+  &:active { cursor: grabbing; }
+
+  &:focus-visible {
+    outline: 2px solid var(--graphite-on-surface);
+    outline-offset: -4px;
+  }
+}
+
+.paneTitle {
+  margin: 0 0 var(--graphite-space-02);
+  font-size: var(--graphite-text-heading-6-size);
+  line-height: var(--graphite-text-heading-6-line-height);
+  font-weight: 600;
+}
+
+.paneText {
+  margin: 0;
+  font-size: var(--graphite-text-body-3-size);
+  line-height: var(--graphite-text-body-3-line-height);
+}
+
+// ------------------------------------------------------------------- layers
+.layers {
+  display: grid;
+  gap: var(--graphite-space-06);
+
+  @media (min-width: 672px) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+
+    .stage { height: auto; min-height: 28rem; }
+  }
+}
+
+.layerList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphite-space-05);
+}
+
+.layer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphite-space-02);
+}
+
+// ------------------------------------------------------------------ figures
+.pair {
+  display: grid;
+  gap: var(--graphite-space-06);
+
+  @media (min-width: 672px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphite-space-04);
+  margin: 0;
+}
+
+.reading,
+.statuses {
+  width: min(16rem, calc(100% - 2 * var(--graphite-space-05)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--graphite-text-body-3-size);
+  line-height: var(--graphite-text-body-3-line-height);
+}
+
+.reading {
+  @include glass.pane($read: true);
+  padding: var(--graphite-space-02) 0;
+}
+
+.row,
+.rowHover {
+  padding: var(--graphite-space-04) var(--graphite-space-05);
+}
+
+.rowHover { @include glass.hover; }
+
+.statuses {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphite-space-03);
+}
+
+.status {
+  @include glass.pane;
+  padding: var(--graphite-space-04) var(--graphite-space-05);
+  border-inline-start: 3px solid var(--stripe);
+}
+
+.success { --glass-over: var(--graphite-glass-status-success); --stripe: var(--graphite-success); }
+.warning { --glass-over: var(--graphite-glass-status-warning); --stripe: var(--graphite-warning); }
+.danger { --glass-over: var(--graphite-glass-status-danger); --stripe: var(--graphite-danger); }
+.info { --glass-over: var(--graphite-glass-status-info); --stripe: var(--graphite-info); }
+
+// -------------------------------------------------------------------- lists
+.rules {
+  display: grid;
+  gap: var(--graphite-space-06);
+
+  @media (min-width: 672px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.side {
+  padding-top: var(--graphite-space-05);
+  border-top: 2px solid var(--side);
+}
+
+.do { --side: var(--graphite-success); }
+.dont { --side: var(--graphite-danger); }
+
+.sideLabel {
+  margin: 0 0 var(--graphite-space-04);
+  font-size: var(--graphite-text-body-1-size);
+  line-height: var(--graphite-text-body-1-line-height);
+  font-weight: 600;
+  color: var(--graphite-on-surface);
+}
+
+.sideList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphite-space-04);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--graphite-text-body-3-size);
+  line-height: var(--graphite-text-body-3-line-height);
+  color: var(--graphite-on-surface-variant);
+}
+
+// ------------------------------------------------------------------- tokens
+.tokens {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--graphite-outline-subtle);
+}
+
+.token {
+  display: flex;
+  gap: var(--graphite-space-05);
+  padding: var(--graphite-space-04) 0;
+  border-bottom: 1px solid var(--graphite-outline-subtle);
+}
+
+// Half on the primary, half on the page, so a translucent token shows both.
+.swatch {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--graphite-space-08);
+  height: var(--graphite-space-08);
+  border: 1px solid var(--graphite-outline-subtle);
+  color: var(--graphite-on-surface);
+}
+
+.tokenBody { min-width: 0; }
+
+.tokenName,
+.value {
+  font-family: var(--graphite-font-mono), monospace;
+  font-size: var(--graphite-text-code-3-size);
+  line-height: var(--graphite-text-code-3-line-height);
+  overflow-wrap: anywhere;
+}
+
+.tokenName { color: var(--graphite-on-surface); }
+.value { color: var(--graphite-on-surface-variant); }

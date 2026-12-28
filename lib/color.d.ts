@@ -225,6 +225,7 @@ export interface ExportJson {
     contrast: unknown
     states: Record<string, unknown>
     ladders: Record<LadderName, { value: string; ramp: string; tone: number }>
+    glass: Record<string, string>
   }>
 }
 
@@ -235,3 +236,7 @@ export declare function buildJson(bundle: ExportBundle): ExportJson
  *  no contrast pairing — so it is emitted alongside the token map rather than
  *  inside it. Alphas are the kit's: 50% Light, 70% Dark. */
 export function scrimFor(ramps: Ramps, mode: ThemeMode): string
+
+/** The glass variables for one mode, keyed without the `--graphite-glass-`
+ *  prefix. See docs/contracts/foundations/glass.md. */
+export function glassFor(tokens: Theme['tokens'], ramps: Ramps, mode: ThemeMode): Record<string, string>

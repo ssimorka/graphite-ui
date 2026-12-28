@@ -45,6 +45,7 @@ const COLUMNS: { heading: string; links: FooterLink[] }[] = [
       { label: 'Spacing', href: '/docs/foundations/spacing' },
       { label: 'Radius', href: '/docs/foundations/radius' },
       { label: 'Layout & grid', href: '/docs/foundations/layout' },
+      { label: 'Glass', href: '/docs/foundations/glass' },
       { label: 'Motion', href: '/docs/foundations/motion' },
     ],
   },

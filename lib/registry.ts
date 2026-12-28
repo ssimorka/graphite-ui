@@ -80,6 +80,11 @@ const HELPERS: Record<string, { title: string; files: string[]; description: str
     files: ['components/ui/_overlay-motion.scss'],
     description: 'Shared Sass for the overlays’ entrance and exit.',
   },
+  glass: {
+    title: 'Glass',
+    files: ['components/ui/_glass.scss'],
+    description: 'Shared Sass for the glass surface, with its fallbacks.',
+  },
   motion: {
     title: 'Motion',
     files: ['lib/motion.ts'],

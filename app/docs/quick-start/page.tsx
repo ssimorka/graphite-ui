@@ -86,7 +86,8 @@ function generatedVars() {
     dark,
     darkStates,
   })
-  return { roles, states, ladders, all, css }
+  const glass = all.filter((n) => n.startsWith('--graphite-glass-'))
+  return { roles, states, ladders, glass, all, css }
 }
 
 /**
@@ -390,6 +391,11 @@ export default function QuickStartPage() {
                   gen.ladders.slice(0, 3).join(', '),
                 ],
                 ['Focus and scrim (generated)', '2', '--graphite-focus, --graphite-scrim'],
+                [
+                  'Glass (generated)',
+                  String(gen.glass.length),
+                  gen.glass.slice(0, 3).join(', '),
+                ],
                 ...[...statics.entries()].map(([family, names]) => [
                   `${family} (static)`,
                   String(names.length),
@@ -398,7 +404,7 @@ export default function QuickStartPage() {
               ]}
             />
             <p className={styles.note}>
-              {`Generated variables come from your color, ${gen.all.length} per theme: ${lower(gen.roles.length)} roles, ${lower(STATE_SUFFIXES.length)} states for each of the ${STATE_FAMILIES.join(', ')} families, ${lower(gen.ladders.length)} ladder steps for layers and borders, focus and scrim. Static ones are the same for every theme.`}{' '}
+              {`Generated variables come from your color, ${gen.all.length} per theme: ${lower(gen.roles.length)} roles, ${lower(STATE_SUFFIXES.length)} states for each of the ${STATE_FAMILIES.join(', ')} families, ${lower(gen.ladders.length)} ladder steps for layers and borders, focus, scrim and ${lower(gen.glass.length)} for glass. Static ones are the same for every theme.`}{' '}
               <a href="/docs/foundations/tokens">Tokens</a> lists them all.
             </p>
           </section>

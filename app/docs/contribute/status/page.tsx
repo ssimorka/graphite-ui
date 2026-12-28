@@ -54,7 +54,7 @@ export default function StatusPage() {
     ['Component docs', String(kit.docs), 'Files in docs/components, checked against the kit snapshot.'],
     ['Color ramps', String(Object.keys(ramps).length), 'Ramps the engine builds from one source color.'],
     ['Roles', String(Object.keys(light.tokens).length), 'Named color roles per theme.'],
-    ['Generated variables', String(generated.length), '--graphite-* color variables per theme: roles, states, ladders, focus and scrim.'],
+    ['Generated variables', String(generated.length), '--graphite-* variables per theme: roles, states, ladders, focus, scrim and glass.'],
     ['Foundation variables', String(foundations.length), '--graphite-* variables that are the same in every theme: space, radius, type and the rest.'],
     ['Dev Mode names', String(codeSyntaxCount()), 'Kit variables whose Dev Mode snippet is checked against the code.'],
   ]
