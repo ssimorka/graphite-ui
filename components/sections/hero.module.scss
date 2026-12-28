@@ -1,0 +1,257 @@
+@use '@carbon/styles/scss/type';
+@use '../ui/glass';
+
+// The home hero. Art edge to edge, and one pane of glass inset from it by the
+// same frame on every side: 24, the spacing step nearest the 25 asked for.
+
+.hero {
+  --frame: var(--graphite-space-06);
+  position: relative;
+  display: flex;
+  // Up under the fixed 64px header, so the header has something to be glass over.
+  margin-top: -4rem;
+  padding: calc(4rem + var(--frame)) var(--frame) var(--frame);
+  background: var(--graphite-surface);
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.pane {
+  position: relative;
+  isolation: isolate;
+  // The component cards' corner (_drop-panel.scss), in the section below.
+  border-radius: var(--graphite-radius-8);
+  flex: 1;
+  display: grid;
+  gap: var(--graphite-space-08);
+  padding: var(--graphite-space-06) var(--graphite-space-05);
+  color: var(--graphite-on-surface);
+  // White in Dark. In Light the rim is white already, so the source color.
+  --rim-light: var(--graphite-on-surface);
+  :global([data-theme='light']) & { --rim-light: var(--graphite-primary); }
+
+  // The glass is a layer behind the content, not the pane itself. A menu inside
+  // an element with a backdrop-filter would see only that element.
+  &::before {
+    @include glass.pane;
+    // Its highlight is .light, which moves.
+    --graphite-glass-spec: transparent;
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+  }
+
+  // The light catching the edge, nearest the pointer: a bevel 3px deep. The mask
+  // leaves only that, so it never sits under a word.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 3px;
+    border-radius: inherit;
+    background: radial-gradient(36rem at var(--light-x, 50%) var(--light-y, 0), var(--rim-light), transparent);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: var(--light-on, 0);
+    pointer-events: none;
+  }
+
+  @media (min-width: 672px) { padding: var(--graphite-space-08); }
+
+  @media (min-width: 1056px) {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    // Short of the fold, so the next section shows under it.
+    min-height: 32.5rem;
+    padding: var(--graphite-space-09);
+  }
+}
+
+.light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+
+  // The recipe's highlight, an 85% by 75% ellipse centred 5% down, drawn as a
+  // box so it can be moved without repainting the glass.
+  &::before {
+    content: '';
+    position: absolute;
+    left: -35%;
+    top: -70%;
+    width: 170%;
+    height: 150%;
+    background: radial-gradient(closest-side, var(--graphite-glass-spec), transparent 70%);
+    transform: translate(var(--shift-x, 0), var(--shift-y, 0));
+  }
+}
+
+// Glass off: no light on it either.
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .light,
+  .pane::after { display: none; }
+}
+
+.lead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.news {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--graphite-space-03);
+  font-size: var(--graphite-text-body-3-size);
+  line-height: var(--graphite-text-body-3-line-height);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+// The release line holds the top of the pane and the headline its foot, where
+// the glass is thickest.
+.title {
+  @include type.type-style('fluid-heading-06', true);
+  margin: var(--graphite-space-07) 0 0;
+  font-weight: var(--graphite-text-weight-semibold);
+  color: inherit;
+
+  // Display from md up. On a phone it would break the second line in two.
+  @media (min-width: 672px) {
+    @include type.type-style('fluid-display-01', true);
+    font-weight: var(--graphite-text-weight-semibold);
+  }
+
+  @media (min-width: 1056px) {
+    margin-top: auto;
+    padding-top: var(--graphite-space-07);
+  }
+}
+
+.subtitle {
+  margin: var(--graphite-space-05) 0 0;
+  max-width: 34rem;
+  font-size: var(--graphite-text-body-1-size);
+  line-height: var(--graphite-text-body-1-line-height);
+  text-wrap: pretty;
+}
+
+.ctas {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--graphite-space-04);
+  margin-top: var(--graphite-space-07);
+
+  a { text-decoration: none; }
+
+  @media (min-width: 672px) {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+// Text on glass is on-surface, never primary (glass.md). Doubled to outrank
+// Button's ghost rules whatever order the stylesheets load in.
+.quiet.quiet,
+.quiet.quiet:hover { color: var(--graphite-on-surface); }
+.quiet.quiet:hover { @include glass.hover; }
+
+// ---------------------------------------------------------------- controls
+// One column, one width: the picks, the scales they make, and the theme menu.
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graphite-space-05);
+
+  @media (min-width: 1056px) { align-self: end; }
+}
+
+.picks {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--graphite-space-03);
+}
+
+// A ring for the picked one, so color is not the only thing that says so.
+.pick {
+  height: var(--graphite-space-09);
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--graphite-on-surface) 40%, transparent);
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    outline: 2px solid var(--graphite-on-surface);
+    outline-offset: 2px;
+  }
+}
+
+.news:focus-visible,
+.pick:focus-visible {
+  outline: 3px solid var(--graphite-on-surface);
+  outline-offset: 3px;
+}
+
+.scales {
+  display: grid;
+  gap: 2px;
+}
+
+.scale {
+  display: flex;
+  height: var(--graphite-space-04);
+
+  span {
+    flex: 1;
+    transition: background-color var(--graphite-motion-duration-slow) var(--graphite-motion-easing-out);
+  }
+}
+
+// Beside the headline the open menu's height is always held, so nothing moves
+// as it comes and goes. On a phone it is held only while the menu is open.
+.menu {
+  position: relative;
+
+  > span { width: 100%; }
+  [role='menu'] { right: 0; }
+
+  // The trigger's 48, the menu's four rows and its rule.
+  &:has([role='menu']) { min-height: 17rem; }
+
+  @media (min-width: 1056px) { min-height: 17rem; }
+}
+
+// Solid, as every control on glass is, until it opens: then it is the top of
+// the menu's own pane.
+.trigger.trigger {
+  width: 100%;
+  background: var(--graphite-surface);
+  color: var(--graphite-on-surface);
+
+  &:hover {
+    background: var(--graphite-elevation-02);
+    color: var(--graphite-on-surface);
+  }
+
+  svg {
+    margin-left: auto;
+    transition: rotate var(--graphite-motion-duration-fast) var(--graphite-motion-easing-out);
+  }
+
+  &[aria-expanded='true'] svg { rotate: 180deg; }
+}

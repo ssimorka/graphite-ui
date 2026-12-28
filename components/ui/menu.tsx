@@ -29,7 +29,7 @@ export type MenuItem =
     }
   | { kind: 'separator' }
 
-/** Contract: docs/contracts/menu.md (2.2.0) */
+/** Contract: docs/contracts/menu.md (3.1.0) */
 type MenuProps = {
   trigger: (props: {
     onClick: () => void
@@ -47,11 +47,17 @@ type MenuProps = {
    * it (#286). Otherwise it stands 4 off.
    */
   flush?: boolean
+  /**
+   * Makes the trigger and the menu one piece of glass: the pane starts behind
+   * the trigger and opens past it. The trigger is a Button of the same size,
+   * and loses its own fill while the menu is open.
+   */
+  joined?: boolean
   /** The kit's Size: rows of 50, 42, 34 and 26. */
   size?: 'lg' | 'md' | 'sm' | 'xs'
 }
 
-export function Menu({ trigger, items, placement = 'bottom', align = 'start', flush = false, size = 'md' }: MenuProps) {
+export function Menu({ trigger, items, placement = 'bottom', align = 'start', flush = false, joined = false, size = 'md' }: MenuProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
   // Which item takes focus when the menu opens, or null for a menu opened by
@@ -60,7 +66,15 @@ export function Menu({ trigger, items, placement = 'bottom', align = 'start', fl
   // Stable, because the hook's effect depends on it: a new function on every
   // render would re-run that effect, whose cleanup sends focus to the trigger.
   const close = useCallback(() => setOpen(false), [])
-  const ref = useOverlay<HTMLDivElement>({ open, onDismiss: close })
+  // A press on the trigger is left to its click, which toggles. The base knows
+  // that for a menu a person opened, but one opened by code has no opener, and
+  // would close on the press and open straight back up on the click.
+  const wrap = useRef<HTMLSpanElement>(null)
+  const dismiss = useCallback((e: Event) => {
+    if (e.type === 'pointerdown' && wrap.current?.contains(e.target as Node)) return
+    setOpen(false)
+  }, [])
+  const ref = useOverlay<HTMLDivElement>({ open, onDismiss: dismiss })
   // Held for a fast exit after it closes.
   const { mounted, closing } = usePresence(open)
   // Opened from the keyboard, so it appears with no entrance: a menu is used
@@ -127,7 +141,7 @@ export function Menu({ trigger, items, placement = 'bottom', align = 'start', fl
   }
 
   return (
-    <span className={styles.wrap}>
+    <span ref={wrap} className={`${styles.wrap} ${joined ? styles.joined : ''}`}>
       {trigger({
         // Called with an event when a person clicks or presses Enter or Space;
         // called bare when code opens the menu. Only the first moves focus in.

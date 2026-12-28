@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '@/components/theme-provider'
 import { CarbonTheme, carbonExtension } from '@/components/carbon-compat'
+import { GlassFilter } from '@/components/ui/glass-filter'
 
 /**
  * The theme provider as this site configures it. The visitor picks the source,
@@ -16,6 +17,7 @@ import { CarbonTheme, carbonExtension } from '@/components/carbon-compat'
 export function SiteTheme({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider defaultTheme="dark" persist extend={carbonExtension}>
+      <GlassFilter />
       <CarbonTheme>{children}</CarbonTheme>
     </ThemeProvider>
   )

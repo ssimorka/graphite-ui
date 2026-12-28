@@ -147,7 +147,6 @@ export default function LayoutPage() {
 
   // ---- the grid backdrop, from all three places that draw it
   const grids = [
-    { where: 'Home page hero', selector: '.hero__grid-lines', size: readGlobalBackgroundSize('.hero__grid-lines') },
     { where: 'Home page bands', selector: '.page-bands__grid', size: readGlobalBackgroundSize('.page-bands__grid') },
     { where: 'Create page', selector: '.grid', size: pick(create, '.grid', 'background-size')[0]?.value ?? null },
   ]

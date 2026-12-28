@@ -15,7 +15,7 @@ export type SelectOption = {
   disabled?: boolean
 }
 
-/** Contract: docs/contracts/select.md (3.0.0) */
+/** Contract: docs/contracts/select.md (4.0.0) */
 type SelectProps = {
   /** Generated when omitted, so the label and message can always associate. */
   id?: string

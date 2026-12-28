@@ -1,0 +1,99 @@
+// The glass surface: docs/contracts/foundations/glass.md
+//
+// Old window glass, run thick toward its foot. One recipe, so every surface
+// that floats is the same pane. This is the only stylesheet that may write
+// backdrop-filter (scripts/glass-check.mjs).
+//
+// Include `pane` on the element that floats. It must not have a parent with a
+// backdrop-filter of its own, or it would see that parent and not the page,
+// and it becomes the containing block for its fixed children.
+//
+//   .menu { @include glass.pane($read: true); }
+//   .item:hover { @include glass.hover; }
+//
+// A status pane sets --glass-over to its status tint:
+//
+//   .success { --glass-over: var(--graphite-glass-status-success); }
+
+// Glass off: a solid surface, for less transparency, more contrast, and any
+// browser with no backdrop-filter.
+@mixin solid {
+  background: linear-gradient(var(--glass-over, transparent), var(--glass-over, transparent)),
+    var(--graphite-glass-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--graphite-shadow-overlay);
+}
+
+// $read: the reading weight, for a pane that carries a list.
+@mixin pane($read: false) {
+  $over: if($read, var(--graphite-glass-read), transparent);
+  color: var(--graphite-on-surface);
+  background:
+    // A status, over everything.
+    linear-gradient(var(--glass-over, transparent), var(--glass-over, transparent)),
+    linear-gradient($over, $over),
+    // The highlight, from a light fixed overhead.
+    radial-gradient(85% 75% at 50% 5%, var(--graphite-glass-spec), transparent 70%),
+    // The glow pooled above the thick foot.
+    radial-gradient(120% 40% at 50% 100%, var(--graphite-glass-glow), transparent 70%),
+    linear-gradient(var(--graphite-glass-wash-top), var(--graphite-glass-wash-foot)),
+    linear-gradient(var(--graphite-glass-tint-top), var(--graphite-glass-tint-foot));
+  -webkit-backdrop-filter: var(--graphite-glass-filter);
+  backdrop-filter: var(--graphite-glass-filter);
+  box-shadow:
+    inset 0 1px 0 var(--graphite-glass-rim),
+    // The foot: a rounded weight along the bottom, lit along its upper lip.
+    inset 0 -7px 0 -6px var(--graphite-glass-lip),
+    inset 0 -6px 8px -4px var(--graphite-glass-foot),
+    inset 0 0 0 1px var(--graphite-glass-edge),
+    var(--graphite-shadow-overlay);
+
+  // The ripple, where GlassFilter found a browser that can draw it.
+  :global([data-glass='bend']) & {
+    backdrop-filter: var(--graphite-glass-filter-bend);
+  }
+
+  // Off for a subtree, as data-motion="reduce" is for motion.
+  :global([data-glass='off']) & {
+    @include solid;
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    @include solid;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    &,
+    :global([data-glass]) & {
+      @include solid;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    &,
+    :global([data-glass]) & {
+      @include solid;
+      box-shadow:
+        inset 0 0 0 1px var(--graphite-outline),
+        var(--graphite-shadow-overlay);
+    }
+  }
+
+  @media (forced-colors: active) {
+    &,
+    :global([data-glass]) & {
+      background: Canvas;
+      color: CanvasText;
+      backdrop-filter: none;
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+// Hover on a row of glass: a wash, so the row still reads as glass. An
+// elevation step here would paint the glass out.
+@mixin hover {
+  background: var(--graphite-glass-hover);
+  color: var(--graphite-on-surface);
+}

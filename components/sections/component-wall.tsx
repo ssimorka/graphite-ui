@@ -5,7 +5,6 @@ import type { ReactNode } from 'react'
 import { Grid, Column } from '@carbon/react'
 import { KitIcon } from '@/components/kit-icon'
 import type { ContractMeta } from '@/lib/contracts'
-import { Reveal } from '@/components/reveal'
 import { MeshGradient } from '@/components/mesh-gradient'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -76,7 +75,9 @@ export function ComponentWall({
       <MeshGradient family="neutralVariant" />
       <Grid>
         <Column sm={4} md={8} lg={16}>
-          <Reveal>
+          {/* No Reveal: this section starts above the fold, under a hero that stops
+              short of it, and would sit there blank until scrolled to. */}
+          <div>
             <div className={styles.heading}>
               <h2 className={styles.title} id="wall-title">
                 The components, live
@@ -148,7 +149,7 @@ export function ComponentWall({
                 />
               </Card>
             </ul>
-          </Reveal>
+          </div>
         </Column>
       </Grid>
     </section>

@@ -89,6 +89,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: pnpm naming-check
 
+      # Glass is one recipe in components/ui/_glass.scss. A backdrop-filter
+      # anywhere else skips its fallbacks and its contrast sweep.
+      - name: "Glass check: one recipe, one place"
+        if: ${{ !cancelled() }}
+        run: pnpm glass-check
+
       # simorkadesigns.com/graphite-ui embeds the site. This reads headers() in
       # next.config.mjs; live-headers.yml checks what production sends.
       - name: "Frame check: simorkadesigns.com may embed the site"

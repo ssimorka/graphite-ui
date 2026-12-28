@@ -12,7 +12,7 @@ import { Tag } from './tag'
 import styles from './dropdown.module.scss'
 
 /**
- * Contract: docs/contracts/dropdown.md (1.3.0)
+ * Contract: docs/contracts/dropdown.md (2.0.0)
  *
  * The kit's Dropdown - Default (14032:290635) and - Fluid (14505:302528): a
  * single choice from a list the page draws itself. The ARIA select-only

@@ -1,8 +1,9 @@
+@use './glass';
+
 // Toast — docs/contracts/toast.md
 //
-// The kit's Notification - Toast (84336:35011): 288 wide on the status
-// container with the overlay shadow and a 3px stripe in the status role on the
-// left, no edge. The status icon 14 in from the left and top, the text 14
+// The kit's Notification - Toast (84336:35011): 288 wide with a 3px
+// stripe in the status role on the left, on glass tinted by its status. The status icon 14 in from the left and top, the text 14
 // after it: title (Title/5) over message (Body/3), then the time stamp (Body/3)
 // or the action 24 below; 15 above the text and 16 under it. A 48px ghost
 // close flush in the top right. High contrast inverts the fill, as
@@ -12,6 +13,7 @@
   --status: var(--graphite-info);
   --stripe: var(--status);
 
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -19,18 +21,26 @@
   max-width: 100%;
   padding-inline-start: 14px;
   border-radius: var(--graphite-radius-none);
-  color: var(--graphite-on-surface);
-  box-shadow:
-    inset 3px 0 0 var(--stripe),
-    var(--graphite-shadow-overlay);
   font-size: var(--graphite-text-body-3-size);
   line-height: var(--graphite-text-body-3-line-height);
 }
 
-.info { --status: var(--graphite-info); background: var(--graphite-info-container); }
-.danger { --status: var(--graphite-danger); background: var(--graphite-danger-container); }
-.warning { --status: var(--graphite-warning); background: var(--graphite-warning-container); }
-.success { --status: var(--graphite-success); background: var(--graphite-success-container); }
+// The stripe is a bar of its own: the pane's box-shadow is the glass.
+.toast::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--stripe);
+}
+
+// High contrast is inverse and solid; everything else is glass.
+.toast:not(.highContrast) { @include glass.pane; }
+
+.info { --status: var(--graphite-info); --glass-over: var(--graphite-glass-status-info); }
+.danger { --status: var(--graphite-danger); --glass-over: var(--graphite-glass-status-danger); }
+.warning { --status: var(--graphite-warning); --glass-over: var(--graphite-glass-status-warning); }
+.success { --status: var(--graphite-success); --glass-over: var(--graphite-glass-status-success); }
 
 .icon {
   display: inline-flex;
@@ -73,6 +83,13 @@
 .toast .close,
 .toast .close:hover:not(:disabled) { color: var(--graphite-on-surface); }
 
+// Hover and focus on glass: its wash, and an on-surface ring.
+.toast .action:hover:not(:disabled),
+.toast .close:hover:not(:disabled) { background: var(--graphite-glass-hover); }
+
+.toast .action:focus-visible,
+.toast .close:focus-visible { box-shadow: inset 0 0 0 2px var(--graphite-on-surface); }
+
 .close { flex: none; }
 
 // --------------------------------------------------------------- high contrast
@@ -85,6 +102,7 @@
   --stripe: var(--status-inverse);
   background: var(--graphite-on-background);
   color: var(--graphite-background);
+  box-shadow: var(--graphite-shadow-overlay);
 }
 
 .highContrast.info { --status-inverse: var(--graphite-info-container); }
@@ -98,24 +116,24 @@
   [data-part='glyph'] { fill: var(--graphite-warning-container); }
 }
 
-.highContrast .close,
-.highContrast .close:hover:not(:disabled) {
+.toast.highContrast .close,
+.toast.highContrast .close:hover:not(:disabled) {
   background: transparent;
   color: var(--graphite-background);
 }
 
 .highContrast .action { --edge: var(--graphite-primary-disabled); }
 
-.highContrast .action,
-.highContrast .action:hover:not(:disabled) {
+.toast.highContrast .action,
+.toast.highContrast .action:hover:not(:disabled) {
   background: transparent;
   color: var(--graphite-on-primary);
 }
 
 .highContrast .action:hover:not(:disabled) { text-decoration: underline; }
 
-.highContrast .action:focus-visible,
-.highContrast .close:focus-visible { box-shadow: inset 0 0 0 2px var(--graphite-background); }
+.toast.highContrast .action:focus-visible,
+.toast.highContrast .close:focus-visible { box-shadow: inset 0 0 0 2px var(--graphite-background); }
 
 // ------------------------------------------------------------------- host
 // Bottom right, one at a time; on a phone it spans the width, inset 16. The
@@ -144,15 +162,18 @@
 
 // Rises from the bottom edge at base and leaves at fast, dropping back the way
 // it came. The travel rides --graphite-motion-travel, so under reduced motion
-// it fades in and out in place.
-.slot {
-  pointer-events: auto;
+// it fades in and out in place. It moves the toast, not the slot: a slot with
+// opacity would hide the page from the glass inside it until it finished.
+.slot { pointer-events: auto; }
+
+.slot > .toast {
   animation: toast-in var(--graphite-motion-duration-base) var(--graphite-motion-easing-out) both;
 }
 
-.slot[data-state='closed'] {
+.slot[data-state='closed'] { pointer-events: none; }
+
+.slot[data-state='closed'] > .toast {
   animation: toast-out var(--graphite-motion-duration-fast) var(--graphite-motion-easing-out) both;
-  pointer-events: none;
 }
 
 @keyframes toast-in {

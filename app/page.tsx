@@ -22,8 +22,9 @@ export default function Page() {
 
   return (
     <main id="main-content" className="page-main">
-      {/* Section order is the kit's, 01 through 07. */}
-      <Hero governed={stats.governed} />
+      {/* The hero carries the glass release. From the component wall down the
+          order is still the kit's. */}
+      <Hero />
 
       <ComponentWall contracts={contracts} />
 

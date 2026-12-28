@@ -2,7 +2,8 @@
 
 The files beside this one are contracts for the four foundations that came out
 of the Figma sync (#67): spacing, radius, breakpoint and typography. Motion
-joined them on 2026-10-24, when the kit gained a Motion collection. They are
+joined them on 2026-10-24, when the kit gained a Motion collection. Glass joined
+on 2026-12-27 from the code rather than the kit, with checks of its own. They are
 separated from the component contracts one directory up for two reasons.
 
 **They are not components.** A component contract answers "what is this thing,

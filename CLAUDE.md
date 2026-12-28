@@ -371,6 +371,17 @@ before trusting a browser result.
   `app/figma-kit/page.tsx`). Create's panel says "Design with Graphite in Figma"
   because the docs say a Create theme cannot yet be brought into the kit.
 
+- **Glass is code-led, and has one recipe.** `docs/contracts/foundations/glass.md`
+  is authoritative for the material and the kit follows it (2026-12-28), the
+  reverse of rule 7, because Figma cannot draw the ripple. `_glass.scss` is the
+  only place `backdrop-filter` may appear (`pnpm glass-check`). Blur comes before
+  `url()` in the bend filter, or the page shows through sharp at the pane's edges.
+  Dark's `brightness(2) brightness(0.4)` relies on clipping, so only Chromium's
+  bend filter has it; the plain filter dims instead and reaches the same
+  contrast. Don't raise a glass alpha without `pnpm color:test`. In the kit, a
+  paint style drops its blend mode when its fill is bound to a variable, hence
+  `glass/veil`.
+
 ## Landing changes
 
 **`main` is protected and you cannot push to it.** Enabled 2026-08-29 after a
@@ -407,11 +418,12 @@ a trace, which is what "no bypass" is meant to cost.
   Carbon's `white`/`g100` survive only as the zone class) and `level` (AA/AAA). (It used to
   hold `autoFix` too; the toggle was removed as a no-op, see above.) It
   computes `lightBundle`/`darkBundle` (tokens + contrast + states) via
-  `lib/color.js` and stamps 117 CSS vars onto `<html>` on every change: 58
+  `lib/color.js` and stamps 136 CSS vars onto `<html>` on every change: 77
   `--graphite-*` (32 token roles, 6 states each for the `primary`,
   `secondary` and `danger` families from `STATE_FAMILIES`, `--graphite-focus`,
   `--graphite-scrim`, and the six ladder variables from `LADDERS`:
-  `elevation-00`–`03`, `outline-subtle`, `outline-strong`) and, on this site
+  `elevation-00`–`03`, `outline-subtle`, `outline-strong`, and 19
+  `--graphite-glass-*` from `glassFor`) and, on this site
   only, 59 `--cds-*` supplied through the provider's `extend` option by
   `components/carbon-compat.tsx`.
   The ladders are not roles (the kit files them beside its 32), so "thirty-two
