@@ -399,8 +399,15 @@ async function check(chromium, axeSource, origin, label) {
       // between the two themes.
       await settle(page)
       await page.evaluate(() => document.fonts.ready)
-      const plex = await page.evaluate(() => document.fonts.check('16px "IBM Plex Sans"'))
-      if (!plex) fail('IBM Plex Sans did not load')
+      // Reads the faces' own status, not document.fonts.check(): with no text
+      // argument that asks about a space, and since Fontsource 6.0.0
+      // (2026-12-25) every subset claims U+20, so it wants Cyrillic and
+      // Greek loaded too and says false on a page drawn entirely in Plex.
+      const plex = await page.evaluate(() => {
+        const faces = [...document.fonts].filter((f) => f.family.replace(/["']/g, '') === 'IBM Plex Sans')
+        return { loaded: faces.some((f) => f.status === 'loaded'), error: faces.some((f) => f.status === 'error') }
+      })
+      if (!plex.loaded || plex.error) fail('IBM Plex Sans did not load')
       const { failures, info } = await page.evaluate(pageChecks)
       failures.forEach(fail)
       await page.screenshot({ path: path.join(SHOTS, `${label}-${theme}.png`), fullPage: true })
