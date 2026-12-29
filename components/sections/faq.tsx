@@ -14,6 +14,10 @@ const faqs = (governed: number) => [
     a: `Yes, for the theme and the ${governed} components: they install today with the shadcn CLI, and automated checks compare each one to its contract on every change. The Figma kit comes in a free edition and a paid Pro edition. Graphite is at v0.1.0, so expect changes. There is no npm package.`,
   },
   {
+    q: 'Who made Graphite UI, and why?',
+    a: 'Stephan Simorka, a design systems lead in Brooklyn. I see design systems drift all the time: Figma says one thing, code says another, and AI tools guess at the rest. So I built one where the rules are written down and checked.',
+  },
+  {
     q: 'Is it free, and what is it built with?',
     a: 'The code is MIT licensed and free for personal and commercial use. The Figma kit has a free edition with the foundations and 18 core components, and a paid Pro edition with every component and all three icon weights. Built with React 19, Next.js 16 and SCSS modules, which work on Turbopack and webpack. A new create-next-app project with Tailwind needs one line in next.config.ts first: Quick start, step 5. The Graphite UI and Simorka Designs names and logos, including the SD System mark in the footer, are not covered by the licence.',
   },
