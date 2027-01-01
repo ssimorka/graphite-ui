@@ -961,25 +961,6 @@ body {
   }
 }
 
-// Who made this and why, quieter than the subtitle. The kit does not draw it
-// yet; its copy is Stephan's own.
-.hero__creator {
-  @include type.type-style('body-compact-01');
-  margin-top: var(--graphite-space-06);
-  max-width: 28rem;
-  color: var(--graphite-on-surface-variant);
-  text-wrap: balance;
-}
-
-.hero__creator-name {
-  display: block;
-  margin-top: var(--graphite-space-03);
-
-  a {
-    color: var(--graphite-on-surface);
-  }
-}
-
 // Source strip — the hero's product shot
 //
 // Wears the header panels' AI layer (components/_drop-panel.scss): tinted
