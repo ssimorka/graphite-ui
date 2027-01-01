@@ -110,14 +110,6 @@ export function Hero({ governed }: { governed: number }) {
                 </a>
               </Button>
             </div>
-            <p className="hero__creator">
-              I kept seeing Figma and code drift apart, so I built a system
-              where the rules are written down and checked.
-              <span className="hero__creator-name">
-                <a href="https://www.simorkadesigns.com">Stephan Simorka</a>,
-                creator
-              </span>
-            </p>
           </div>
         </Column>
       </Grid>
